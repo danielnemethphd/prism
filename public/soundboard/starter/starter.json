@@ -1,7 +1,8 @@
 [
-  { "file": "dog.mp3", "name": "Dog", "emoji": "🐶", "credit": "“Dog bark.wav” by sadc0415, freesound.org/s/236967, CC0" },
-  { "file": "cat.mp3", "name": "Cat", "emoji": "🐱", "credit": "“cat meow” by tuberatanka, freesound.org/s/110011, CC0" },
-  { "file": "rooster.mp3", "name": "Rooster", "emoji": "🐓", "credit": "“Rooster - Crow 3 - 96kHz.wav” by JarredGibb, freesound.org/s/233167, CC0" },
-  { "file": "duck.mp3", "name": "Duck", "emoji": "🦆", "credit": "“single quack from a duck” by Mikes-MultiMedia, freesound.org/s/418509, CC0" },
-  { "file": "cow.mp3", "name": "Cow", "emoji": "🐄", "credit": "“Cow moo #1” by spurioustransients, freesound.org/s/513559, CC0" }
+  {"file": "dog.mp3", "name": "Dog", "emoji": "🐶", "credit": "“Dog bark.wav” by sadc0415, freesound.org/s/236967, CC0"},
+  {"file": "cat.mp3", "name": "Cat", "emoji": "🐱", "credit": "“cat meow” by tuberatanka, freesound.org/s/110011, CC0"},
+  {"file": "rooster.mp3", "name": "Rooster", "emoji": "🐓", "credit": "“Rooster - Crow 3 - 96kHz.wav” by JarredGibb, freesound.org/s/233167, CC0"},
+  {"file": "duck.mp3", "name": "Duck", "emoji": "🦆", "credit": "“single quack from a duck” by Mikes-MultiMedia, freesound.org/s/418509, CC0"},
+  {"file": "cow.mp3", "name": "Cow", "emoji": "🐄", "credit": "“Cow moo #1” by spurioustransients, freesound.org/s/513559, CC0"},
+  {"file": "sheep.mp3", "name": "Sheep", "emoji": "🐑", "credit": "“Sheep bleating” by zachrau, freesound.org/s/362283, CC0"}
 ]

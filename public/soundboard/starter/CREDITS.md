@@ -12,3 +12,4 @@ trimmed and loudness normalised.
 | rooster.mp3 | [Rooster - Crow 3 - 96kHz.wav](https://freesound.org/people/JarredGibb/sounds/233167/) | JarredGibb | CC0 1.0 |
 | duck.mp3 | [single quack from a duck](https://freesound.org/people/Mikes-MultiMedia/sounds/418509/) | Mikes-MultiMedia | CC0 1.0 |
 | cow.mp3 | [Cow moo #1](https://freesound.org/people/spurioustransients/sounds/513559/) (seconds 5.2 to 8.2) | spurioustransients | CC0 1.0 |
+| sheep.mp3 | [Sheep bleating](https://freesound.org/people/zachrau/sounds/362283/) (seconds 11.5 to 12.9) | zachrau | CC0 1.0 |
