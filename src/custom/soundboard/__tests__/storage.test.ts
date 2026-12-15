@@ -100,3 +100,17 @@ describe('soundboard storage', () => {
     expect((await storage.listSounds()).map((s) => s.name).sort()).toEqual(['1', '2', '3', '4', '5']);
   });
 });
+
+describe('the bundled starter pack', () => {
+  it('is valid: every listed file exists, is audio, and is credited as CC0', async () => {
+    const dir = path.join(process.cwd(), 'public', 'soundboard', 'starter');
+    const { detectAudioType } = await import('../audioType');
+    const entries = JSON.parse(await fs.readFile(path.join(dir, 'starter.json'), 'utf8'));
+    expect(entries.length).toBeGreaterThan(0);
+    for (const entry of entries) {
+      const buffer = await fs.readFile(path.join(dir, entry.file));
+      expect(detectAudioType(buffer)).not.toBeNull();
+      expect(entry.credit).toMatch(/CC0/);
+    }
+  });
+});
