@@ -26,6 +26,7 @@ import {
   ChevronDown,
   Soup,
   Camera, // CUSTOM: meal plan import
+  ShoppingCart, // CUSTOM: shop for this week
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -40,6 +41,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { RecipeSyncModal } from '@/components/sync/RecipeSyncModal';
 import { ImportMealPlanModal } from '@/custom/mealplan/ImportMealPlanModal'; // CUSTOM: meal plan import
+import { ShopForWeekModal } from '@/custom/mealplan/ShopForWeekModal'; // CUSTOM: shop for this week
 import { PageWrapper, SubpageHeader, FilterBar } from '@/components/layout';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -91,6 +93,7 @@ export function MealsView() {
   );
   const [showSyncModal, setShowSyncModal] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false); // CUSTOM: meal plan import
+  const [showShopModal, setShowShopModal] = useState(false); // CUSTOM: shop for this week
   const orderedDays = ALL_DAYS.map(
     (_, i) => ALL_DAYS[(weekStartsOn + i) % ALL_DAYS.length]
   ) as readonly Meal['dayOfWeek'][];
@@ -137,6 +140,11 @@ export function MealsView() {
                 <DropdownMenuItem onClick={() => setShowImportModal(true)}>
                   <Camera className="h-4 w-4 mr-2 text-muted-foreground" />
                   Import meal plan (photo or text)…
+                </DropdownMenuItem>
+                {/* CUSTOM: shop for this week */}
+                <DropdownMenuItem onClick={() => setShowShopModal(true)}>
+                  <ShoppingCart className="h-4 w-4 mr-2 text-muted-foreground" />
+                  Shop for this week…
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -245,8 +253,18 @@ export function MealsView() {
             weekOf={weekOfString}
             weekLabel={`${format(currentWeek, 'MMM d')} - ${format(addDays(currentWeek, 6), 'MMM d')}`}
             dayOptions={orderedDays}
+            recipes={recipes}
             onClose={() => setShowImportModal(false)}
             onImported={refresh}
+          />
+        )}
+        {/* CUSTOM: shop for this week */}
+        {showShopModal && (
+          <ShopForWeekModal
+            weekLabel={`${format(currentWeek, 'MMM d')} - ${format(addDays(currentWeek, 6), 'MMM d')}`}
+            meals={Object.values(mealsByDay).flat()}
+            recipes={recipes}
+            onClose={() => setShowShopModal(false)}
           />
         )}
       </div>
