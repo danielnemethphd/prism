@@ -960,7 +960,9 @@ function SoundboardHelp() {
       <Ul>
         <Li><strong>Tap a tile</strong>: Plays its sound; quick taps on several tiles overlap</Li>
         <Li><strong>Play all</strong>: Plays every sound in board order; Stop ends it</Li>
-        <Li><strong>Edit sounds</strong>: A parent adds a sound from an MP3, OGG, WAV, M4A or WebM file of up to 5 MB, renames it, changes its emoji, moves it up or down, or deletes it</Li>
+        <Li><strong>Volume</strong>: The slider beside Play all is this screen&apos;s master volume; each sound also has its own level in Edit sounds</Li>
+        <Li><strong>Keyboard</strong>: A sound with a shortcut key plays when that key is pressed, except while typing in a box</Li>
+        <Li><strong>Edit sounds</strong>: A parent adds a sound from an MP3, OGG, WAV, M4A or WebM file of up to 5 MB, renames it, changes its emoji, volume or shortcut key, moves it up or down, or deletes it</Li>
       </Ul>
     </>
   );

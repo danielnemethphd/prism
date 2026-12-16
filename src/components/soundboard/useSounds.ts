@@ -6,6 +6,9 @@ import type { Sound } from '@/lib/soundboard/types';
 
 const BASE = '/api/soundboard/sounds';
 
+/** What the edit panel can change on a sound. */
+export type SoundChanges = { name?: string; emoji?: string; volume?: number; key?: string | null };
+
 export const soundUrl = (id: string) => `${BASE}/${id}/audio`;
 
 /** A failed request, carrying the server's message for the toast. */
@@ -51,7 +54,7 @@ export function useSounds() {
     return sound;
   }, []);
 
-  const updateSound = useCallback(async (id: string, changes: { name?: string; emoji?: string }) => {
+  const updateSound = useCallback(async (id: string, changes: SoundChanges) => {
     const sound = await check<Sound>(
       await fetch(`${BASE}/${id}`, {
         method: 'PATCH',

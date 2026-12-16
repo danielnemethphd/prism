@@ -107,7 +107,7 @@ Weekend Ideas is a family board of local places to visit. Keep a list of ideas, 
 
 ### [Soundboard](features/SOUNDBOARD.md)
 
-The Soundboard is a page of big buttons that play short sounds, for small children to tap. Play all runs the whole board in order. A parent adds, renames, reorders and deletes sounds from Edit sounds. It starts with six farm animal sounds.
+The Soundboard is a page of big buttons that play short sounds, for small children to tap. Play all runs the whole board in order, and a master volume slider sets how loud this screen plays. A parent adds, renames, reorders and deletes sounds from Edit sounds, and gives each one its own volume and a keyboard shortcut. It starts with six farm animal sounds.
 
 ### [Bus Tracking](features/BUS.md)
 

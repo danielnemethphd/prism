@@ -5,7 +5,7 @@ All notable changes to Prism are documented in this file.
 ## Unreleased
 
 ### Added
-- **Soundboard.** A new page of big buttons that play short sounds, for small children to tap, with **Play all** to run the board in order. It starts with six CC0 farm animal sounds, and a parent adds, renames, reorders and deletes sounds from **Edit sounds**. Sounds are files in the data folder, so there is no database change. A new install starts with the page hidden; turn it on in Settings > Features.
+- **Soundboard.** A new page of big buttons that play short sounds, for small children to tap, with **Play all** to run the board in order. It starts with six CC0 farm animal sounds, and a parent adds, renames, reorders and deletes sounds from **Edit sounds**, where each sound also gets its own volume and a keyboard shortcut. A master volume slider on the page sets how loud each screen plays. Sounds are files in the data folder, so there is no database change. A new install starts with the page hidden; turn it on in Settings > Features.
 
 ## [1.33.0] – 2026-12-15
 
