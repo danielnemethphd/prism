@@ -95,4 +95,44 @@ test.describe('Soundboard', () => {
     await expect(page.getByRole('button', { name: 'Play all' })).toBeVisible();
     await expect(page.locator('[data-testid="sound-tile"][aria-pressed="true"]')).toHaveCount(0);
   });
+
+  test('a shortcut key plays its sound at its own volume times the master volume', async ({ page }) => {
+    const parent = await getFirstParent(page);
+    await loginViaAPI(page, parent.name);
+    const res = await addSound(page, 'Moo', 1);
+    expect(res.status()).toBe(201);
+    const { id } = await res.json();
+    created.push(id);
+    const set = await page.request.patch(`/api/soundboard/sounds/${id}`, { data: { volume: 0.5, key: 'M' } });
+    expect(set.ok()).toBe(true);
+    await logout(page);
+
+    // Record the volume of every sound the page starts.
+    await page.addInitScript(() => {
+      const w = window as unknown as { __played: number[] };
+      w.__played = [];
+      const play = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) {
+        w.__played.push(this.volume);
+        return play.call(this);
+      };
+    });
+    await page.goto('/soundboard');
+    const tile = page.getByRole('button', { name: 'Play Moo' });
+    await expect(tile).toHaveAttribute('aria-keyshortcuts', 'M');
+
+    const master = page.getByRole('slider', { name: 'Master volume' });
+    await master.fill('50');
+    await page.keyboard.press('m');
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __played: number[] }).__played)).toEqual([0.25]);
+
+    // The master level is kept for this screen across a reload.
+    await page.reload();
+    await expect(page.getByRole('slider', { name: 'Master volume' })).toHaveValue('50');
+
+    // Ctrl+M belongs to the browser, not the board.
+    await page.keyboard.press('Control+m');
+    await page.waitForTimeout(200);
+    expect(await page.evaluate(() => (window as unknown as { __played: number[] }).__played)).toEqual([]);
+  });
 });

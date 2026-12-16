@@ -1,4 +1,4 @@
-import { SoundboardView } from '@/custom/soundboard/components/SoundboardView';
+import { SoundboardView } from '@/components/soundboard/SoundboardView';
 
 export const metadata = { title: 'Soundboard' };
 

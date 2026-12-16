@@ -31,7 +31,7 @@ the container), then runs `docker compose up -d --build`.
 
 | Feature | Code | Docs |
 | --- | --- | --- |
-| Soundboard page | `src/custom/soundboard/`, `src/app/soundboard/`, `src/app/api/soundboard/` | `src/custom/soundboard/README.md` |
+| Soundboard page (offered upstream, so laid out the upstream way) | `src/lib/soundboard/`, `src/components/soundboard/`, `src/app/soundboard/`, `src/app/api/soundboard/`, `public/soundboard/` | `docs/features/SOUNDBOARD.md` |
 | Custom widgets | `src/custom/widgets/` | `src/custom/widgets/README.md` |
 | Countdown widget | `src/custom/widgets/CountdownWidget.tsx`, `src/custom/countdown/`, `src/app/api/countdown/` | `src/custom/widgets/README.md` |
 
@@ -47,3 +47,5 @@ merge, check they are still there.
 | `src/components/widgets/widgetRegistry.ts` | Import, then spread `CUSTOM_WIDGETS` into `WIDGET_REGISTRY` and `CUSTOM_SCREENSAVER_WIDGETS` into `SCREENSAVER_WIDGETS` (3 lines) | Custom widgets |
 | `src/lib/constants/navItems.ts` | `Music` icon import and the Soundboard nav entry | Soundboard |
 | `src/i18n/messages/en.json`, `de.json` | `nav.soundboard` label | Soundboard |
+| `src/lib/constants/layoutTemplates.ts` | `/soundboard` in `NEW_INSTALL_HIDDEN_PAGES` | Soundboard |
+| `src/app/help/HelpView.tsx`, `docs/HELP.md`, `docs/CHANGELOG.md`, `docs/credits.md`, `docs/features-index.md`, `mkdocs.yml` | Soundboard help, docs and credits | Soundboard |

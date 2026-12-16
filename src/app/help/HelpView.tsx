@@ -39,6 +39,7 @@ function useSections(isMobile: boolean): HelpSection[] {
       { id: 'birthdays', title: 'Birthdays & Milestones', content: <BirthdaysHelp /> },
       { id: 'weekend', title: 'Weekend Ideas', content: <WeekendHelp /> },
       { id: 'travel', title: 'Travel Map', content: <TravelHelp /> },
+      { id: 'soundboard', title: 'Soundboard', content: <SoundboardHelp /> },
       { id: 'photos', title: 'Photos', desktopOnly: true, content: <PhotosHelp /> },
       { id: 'bus', title: 'Bus Tracking', content: <BusHelp /> },
       { id: 'away-mode', title: 'Away Mode', desktopOnly: true, content: <AwayModeHelp /> },
@@ -200,7 +201,7 @@ function GettingStarted() {
     <>
       <P>Prism is a free, self-hosted family dashboard that brings together calendars, tasks, chores, shopping lists, meals, photos, and more into one shared hub.</P>
       <H2>First-Time Setup</H2>
-      <P>The setup wizard asks for your family, a <strong>calendar link</strong> (a webcal:// or .ics address; add as many as you like) and a look: <strong>Photo</strong>, <strong>Night</strong> or <strong>Paper</strong>. It ends on <strong>Glance</strong>, the built-in front page. A new install hides Wishes, Travel and Weekend; turn them on in <Go>Settings &gt; Features</Go>.</P>
+      <P>The setup wizard asks for your family, a <strong>calendar link</strong> (a webcal:// or .ics address; add as many as you like) and a look: <strong>Photo</strong>, <strong>Night</strong> or <strong>Paper</strong>. It ends on <strong>Glance</strong>, the built-in front page. A new install hides Wishes, Travel, Weekend and Soundboard; turn them on in <Go>Settings &gt; Features</Go>.</P>
       <Ul>
         <Li><strong>Add family members</strong> in <Go>Settings &gt; Family Members</Go></Li>
         <Li><strong>Set a PIN</strong> (4 or 6 digits) for each member, chosen during the setup wizard on a fresh install, or later in <Go>Settings &gt; Security</Go>. Each member&apos;s PIN length is independent; there is no shared family PIN.</Li>
@@ -947,6 +948,21 @@ function WeekendHelp() {
         <Li><strong>Favorites</strong>: Star places and filter to just your favorites</Li>
         <Li><strong>Tags</strong>: Pick from a fixed preset list (Outdoor, Nature, Hike, Food, Museum, Park, Playground…); the board groups places by tag, and you can filter by one or more tags</Li>
         <Li><strong>Mark as Visited</strong>: One tap bumps the visit count (shown as pips) and records the last-visited date, moving the place to Been There</Li>
+      </Ul>
+    </>
+  );
+}
+
+function SoundboardHelp() {
+  return (
+    <>
+      <P>Big buttons that play short sounds, for small children to tap. A new board starts with six farm animals.</P>
+      <Ul>
+        <Li><strong>Tap a tile</strong>: Plays its sound; quick taps on several tiles overlap</Li>
+        <Li><strong>Play all</strong>: Plays every sound in board order; Stop ends it</Li>
+        <Li><strong>Volume</strong>: The slider beside Play all is this screen&apos;s master volume; each sound also has its own level in Edit sounds</Li>
+        <Li><strong>Keyboard</strong>: A sound with a shortcut key plays when that key is pressed, except while typing in a box</Li>
+        <Li><strong>Edit sounds</strong>: A parent adds a sound from an MP3, OGG, WAV, M4A or WebM file of up to 5 MB, renames it, changes its emoji, volume or shortcut key, moves it up or down, or deletes it</Li>
       </Ul>
     </>
   );

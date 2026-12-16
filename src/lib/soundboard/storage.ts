@@ -4,6 +4,8 @@ import { randomUUID } from 'crypto';
 import { getDataRoot } from '@/lib/config/runtime';
 import { assertSafePathId } from '@/lib/utils/safePathId';
 import { detectAudioType } from './audioType';
+import { isVolume } from './volume';
+import { cleanShortcutKey } from './shortcutKey';
 import {
   AUDIO_TYPES,
   DEFAULT_EMOJI,
@@ -16,10 +18,9 @@ import {
 
 /**
  * Soundboard storage: audio files on disk plus a sounds.json manifest beside
- * them, under Prism's data folder. No database table, so no schema change and
- * nothing for upstream migrations to collide with. getDataRoot() already
- * points at ./data under Docker Compose and /data under the Home Assistant
- * add-on, and both are persisted volumes.
+ * them, under Prism's data folder. No database table, so no migration.
+ * getDataRoot() already points at ./data under Docker Compose and /data under
+ * the Home Assistant add-on, and both are persisted volumes.
  */
 
 type Manifest = {
@@ -147,14 +148,29 @@ export function addSound(input: { buffer: Buffer; name: unknown; emoji: unknown 
   });
 }
 
-export function updateSound(id: string, changes: { name?: unknown; emoji?: unknown }): Promise<Sound> {
+export function updateSound(
+  id: string,
+  changes: { name?: unknown; emoji?: unknown; volume?: unknown; key?: unknown },
+): Promise<Sound> {
   return serialized(async () => {
     assertSafePathId(id);
+    if (changes.volume !== undefined && !isVolume(changes.volume)) {
+      throw new SoundboardError('Volume must be a number from 0 to 1', 400);
+    }
+    const key = changes.key === undefined ? undefined : cleanShortcutKey(changes.key);
+    if (changes.key !== undefined && key === undefined) {
+      throw new SoundboardError('A shortcut is one letter or digit', 400);
+    }
     const manifest = await readManifest();
     const sound = manifest.sounds.find((s) => s.id === id);
     if (!sound) throw new SoundboardError('Sound not found', 404);
+    const holder = key ? manifest.sounds.find((s) => s.key === key && s.id !== id) : undefined;
+    if (holder) throw new SoundboardError(`${key!.toUpperCase()} already plays ${holder.name}`, 400);
     if (changes.name !== undefined) sound.name = cleanName(changes.name);
     if (changes.emoji !== undefined) sound.emoji = cleanEmoji(changes.emoji);
+    if (changes.volume !== undefined) sound.volume = changes.volume as number;
+    if (key === null) delete sound.key;
+    else if (key !== undefined) sound.key = key;
     await writeManifest(manifest);
     return sound;
   });

@@ -1,13 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDisplayAuth } from '@/lib/auth';
-import { readSoundFile } from '@/custom/soundboard/storage';
-import { soundboardErrorResponse } from '@/custom/soundboard/http';
+import { readSoundFile } from '@/lib/soundboard/storage';
+import { soundboardErrorResponse } from '@/lib/soundboard/http';
 
 /**
  * The audio file itself, for the page's <audio> player. It takes Prism's
  * default no-store policy: the files are small and served on the local
- * network, and a custom Cache-Control would need an edit to the shared
- * cache-policy list (src/lib/api/cachePolicy.ts).
+ * network. A longer cache would be an entry in src/lib/api/cachePolicy.ts.
  */
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = await getDisplayAuth();
