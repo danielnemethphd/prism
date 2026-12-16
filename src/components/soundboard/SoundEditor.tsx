@@ -3,14 +3,16 @@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { AddSoundForm } from './AddSoundForm';
 import { SoundRow } from './SoundRow';
-import type { Sound } from '../types';
+import type { Sound } from '@/lib/soundboard/types';
+import type { SoundChanges } from './useSounds';
 
 type SoundEditorProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   sounds: Sound[];
   onAdd: (file: File, name: string, emoji: string) => Promise<void>;
-  onUpdate: (id: string, changes: { name?: string; emoji?: string }) => void;
+  /** Resolves false when the change was refused, so the row can undo it. */
+  onUpdate: (id: string, changes: SoundChanges) => Promise<boolean>;
   onReorder: (ids: string[]) => void;
   onDelete: (sound: Sound) => void;
 }
@@ -29,7 +31,7 @@ export function SoundEditor({ open, onOpenChange, sounds, onAdd, onUpdate, onReo
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Edit sounds</DialogTitle>
-          <DialogDescription>Add your own sounds, rename them, or change the order “Play all” uses.</DialogDescription>
+          <DialogDescription>Add your own sounds, rename them, set how loud each one plays, or change the order “Play all” uses.</DialogDescription>
         </DialogHeader>
         <AddSoundForm onAdd={onAdd} />
         {sounds.length > 0 && (

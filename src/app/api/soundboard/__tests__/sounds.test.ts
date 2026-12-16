@@ -1,6 +1,6 @@
 /**
  * The soundboard API's guard rails: who may read, who may change the board,
- * and what an upload must be. Storage itself is covered in custom/soundboard.
+ * and what an upload must be. Storage itself is covered in lib/soundboard.
  */
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -16,8 +16,8 @@ jest.mock('@/lib/cache/rateLimit', () => ({ rateLimitGuard: jest.fn().mockResolv
 
 const mockAdd = jest.fn();
 const mockList = jest.fn();
-jest.mock('@/custom/soundboard/storage', () => {
-  const actual = jest.requireActual('@/custom/soundboard/storage');
+jest.mock('@/lib/soundboard/storage', () => {
+  const actual = jest.requireActual('@/lib/soundboard/storage');
   return {
     SoundboardError: actual.SoundboardError,
     addSound: (...args: unknown[]) => mockAdd(...args),
@@ -77,7 +77,7 @@ describe('POST /api/soundboard/sounds', () => {
   });
 
   it('passes storage rejections through with their message', async () => {
-    const { SoundboardError } = jest.requireActual('@/custom/soundboard/storage');
+    const { SoundboardError } = jest.requireActual('@/lib/soundboard/storage');
     mockAdd.mockRejectedValue(new SoundboardError('Use an MP3, OGG, WAV, M4A or WebM audio file', 400));
     const res = await POST(upload(new Blob([new Uint8Array(32)])));
     expect(res.status).toBe(400);

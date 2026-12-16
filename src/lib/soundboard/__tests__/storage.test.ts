@@ -81,6 +81,35 @@ describe('soundboard storage', () => {
     await expect(fs.access(path.join(root, `${a.id}.wav`))).rejects.toThrow();
   });
 
+  it('keeps a volume from 0 to 1 per sound, and refuses anything else', async () => {
+    const a = await storage.addSound({ buffer: WAV, name: 'A', emoji: '' });
+    expect(a.volume).toBeUndefined();
+    await storage.updateSound(a.id, { volume: 0.4 });
+    expect((await storage.listSounds())[0]!.volume).toBe(0.4);
+    for (const bad of [1.5, -0.1, '0.5', null]) {
+      await expect(storage.updateSound(a.id, { volume: bad })).rejects.toMatchObject({ status: 400 });
+    }
+    await storage.updateSound(a.id, { volume: 0 });
+    expect((await storage.listSounds())[0]!.volume).toBe(0);
+  });
+
+  it('gives a sound a shortcut key, one per key, and clears it', async () => {
+    const a = await storage.addSound({ buffer: WAV, name: 'Dog', emoji: '' });
+    const b = await storage.addSound({ buffer: WAV, name: 'Cat', emoji: '' });
+    await storage.updateSound(a.id, { key: 'D' });
+    expect((await storage.listSounds())[0]!.key).toBe('d');
+
+    await expect(storage.updateSound(b.id, { key: 'd', name: 'Kitty' }))
+      .rejects.toMatchObject({ status: 400, message: 'D already plays Dog' });
+    expect((await storage.listSounds())[1]).toMatchObject({ name: 'Cat' });
+    expect((await storage.listSounds())[1]!.key).toBeUndefined();
+
+    await expect(storage.updateSound(b.id, { key: 'ab' })).rejects.toMatchObject({ status: 400 });
+    await storage.updateSound(a.id, { key: '' });
+    await storage.updateSound(b.id, { key: 'd' });
+    expect((await storage.listSounds()).map((s) => s.key)).toEqual([undefined, 'd']);
+  });
+
   it('refuses an order that drops or repeats a sound', async () => {
     const a = await storage.addSound({ buffer: WAV, name: 'A', emoji: '' });
     const b = await storage.addSound({ buffer: WAV, name: 'B', emoji: '' });

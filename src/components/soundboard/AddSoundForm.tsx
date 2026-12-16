@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Emoji } from '@/components/ui/Emoji';
-import { DEFAULT_EMOJI, MAX_EMOJI_LENGTH, MAX_NAME_LENGTH, MAX_SOUND_BYTES } from '../types';
+import { DEFAULT_EMOJI, MAX_EMOJI_LENGTH, MAX_NAME_LENGTH, MAX_SOUND_BYTES } from '@/lib/soundboard/types';
 
 type AddSoundFormProps = {
   onAdd: (file: File, name: string, emoji: string) => Promise<void>;

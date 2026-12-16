@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDisplayAuth } from '@/lib/auth';
 import { withAuth } from '@/lib/api/withAuth';
-import { addSound, listSounds } from '@/custom/soundboard/storage';
-import { MANAGE_SOUNDS, soundboardErrorResponse } from '@/custom/soundboard/http';
-import { MAX_SOUND_BYTES } from '@/custom/soundboard/types';
+import { addSound, listSounds } from '@/lib/soundboard/storage';
+import { MANAGE_SOUNDS, soundboardErrorResponse } from '@/lib/soundboard/http';
+import { MAX_SOUND_BYTES } from '@/lib/soundboard/types';
 
 /** The board, in order. Readable wherever the dashboard is. */
 export async function GET() {

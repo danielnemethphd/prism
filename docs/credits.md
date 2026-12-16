@@ -58,6 +58,21 @@ screen across a room can show.
 When switched on, the night sky's aurora line comes from the OVATION model's
 short-range forecast. The server fetches it; nothing is bundled.
 
+## Soundboard starter sounds: Freesound
+
+The six animal sounds a new Soundboard starts with are recordings from
+[Freesound](https://freesound.org), each released by its author under
+[Creative Commons 0](https://creativecommons.org/publicdomain/zero/1.0/).
+CC0 asks for no attribution; they are credited here anyway. Each was trimmed,
+converted to mono MP3 and loudness-normalised.
+
+- Dog: [Dog bark.wav](https://freesound.org/people/sadc0415/sounds/236967/) by sadc0415
+- Cat: [cat meow](https://freesound.org/people/tuberatanka/sounds/110011/) by tuberatanka
+- Rooster: [Rooster - Crow 3 - 96kHz.wav](https://freesound.org/people/JarredGibb/sounds/233167/) by JarredGibb
+- Duck: [single quack from a duck](https://freesound.org/people/Mikes-MultiMedia/sounds/418509/) by Mikes-MultiMedia
+- Cow: [Cow moo #1](https://freesound.org/people/spurioustransients/sounds/513559/) by spurioustransients
+- Sheep: [Sheep bleating](https://freesound.org/people/zachrau/sounds/362283/) by zachrau
+
 ## Prism itself
 
 Prism is licensed under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/).

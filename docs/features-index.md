@@ -56,6 +56,12 @@ Mark places your family has been on an interactive globe. Tag trips. Drop pins. 
 
 → Full docs: [Travel Map](features/TRAVEL.md)
 
+## Soundboard
+
+A page of big buttons that play short sounds, for small children to tap. It starts with six CC0 farm animal sounds, and parents add the family's own.
+
+→ Full docs: [Soundboard](features/SOUNDBOARD.md)
+
 ## Bus tracking
 
 Pulls school-bus arrival emails from Gmail (FirstView), parses the route, shows live "where the bus is right now" on the dashboard. Specific to FirstView-using school districts but a template for similar pipelines.

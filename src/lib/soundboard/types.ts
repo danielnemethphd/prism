@@ -23,6 +23,10 @@ export type Sound = {
   name: string;
   emoji: string;
   mimeType: AudioMimeType;
+  /** This sound's own level, 0 to 1. Missing means full volume. */
+  volume?: number;
+  /** A letter or digit that plays this sound from a keyboard. */
+  key?: string;
   /** Where a bundled starter sound came from, shown in the edit panel. */
   credit?: string;
   createdAt: string;
