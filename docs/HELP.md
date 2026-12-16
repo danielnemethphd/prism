@@ -105,6 +105,10 @@ The travel map is an interactive 3D globe for places you have been, places you w
 
 Weekend Ideas is a family board of local places to visit. Keep a list of ideas, mark places as visited, and add ratings, tags and favourites.
 
+### [Soundboard](features/SOUNDBOARD.md)
+
+The Soundboard is a page of big buttons that play short sounds, for small children to tap. Play all runs the whole board in order. A parent adds, renames, reorders and deletes sounds from Edit sounds. It starts with six farm animal sounds.
+
 ### [Bus Tracking](features/BUS.md)
 
 Bus Tracking predicts when the school bus will arrive by reading FirstView emails in Gmail. It adjusts how often it checks, finds routes on its own and keeps separate morning and afternoon trips for each student. With a walk time set on a route, the Now & Next widget says when to leave for the stop.

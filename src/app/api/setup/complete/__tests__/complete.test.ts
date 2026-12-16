@@ -103,10 +103,10 @@ describe('POST /api/setup/complete', () => {
       expect((layouts[0]!.widgets as Array<{ i: string }>).map((w) => w.i)).toEqual(TODAY_TEMPLATE.widgets.map((w) => w.i));
     });
 
-    it('hides Wishes, Travel and Weekend', async () => {
+    it('hides Wishes, Travel, Weekend and Soundboard', async () => {
       await POST();
       expect(insertedSetting('hiddenPages')?.value).toEqual([...NEW_INSTALL_HIDDEN_PAGES]);
-      expect(NEW_INSTALL_HIDDEN_PAGES).toEqual(['/wishes', '/travel', '/weekend']);
+      expect(NEW_INSTALL_HIDDEN_PAGES).toEqual(['/wishes', '/travel', '/weekend', '/soundboard']);
     });
 
     it('turns on the bundled scenery, and never overrides a choice already made', async () => {

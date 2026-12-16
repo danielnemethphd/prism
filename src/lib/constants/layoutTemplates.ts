@@ -198,7 +198,7 @@ export const FIRST_SCREEN_TEMPLATE: LayoutTemplate = {
 };
 
 /** Pages a brand-new install starts with hidden (#808). Settings > Features shows them again. */
-export const NEW_INSTALL_HIDDEN_PAGES = ['/wishes', '/travel', '/weekend'] as const;
+export const NEW_INSTALL_HIDDEN_PAGES = ['/wishes', '/travel', '/weekend', '/soundboard'] as const;
 
 /**
  * Glance (#907, named in #1187): the front page drawn as one scene. Its widgets are the parts
