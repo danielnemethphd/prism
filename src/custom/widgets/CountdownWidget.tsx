@@ -15,7 +15,16 @@ export type CountdownWidgetProps = {
   items?: CountdownItem[];
 };
 
-const REFRESH_MS = 15 * 60 * 1000;
+/**
+ * The query is small, so poll often: a new or edited #countdown event should
+ * show within a few minutes of the server's calendar sync (every 10 minutes),
+ * not a quarter of an hour later. The minimal performance level stretches
+ * this 2.5x, to 2.5 minutes.
+ */
+export const COUNTDOWN_REFRESH_MS = 60 * 1000;
+
+/** Fired by core whenever a calendar sync or add finishes in this browser. */
+const CALENDAR_SYNCED_EVENT = 'prism:calendar-synced';
 
 function transform(json: unknown): CountdownItem[] {
   const list = (json as { countdowns?: unknown })?.countdowns;
@@ -52,15 +61,25 @@ function Row({ item }: { item: CountdownItem }) {
 }
 
 export function CountdownWidget({ className, gridH, items: givenItems }: CountdownWidgetProps) {
-  const { data, loading, error } = useFetch<CountdownItem[]>({
+  const fetching = givenItems === undefined;
+  const { data, loading, error, refresh } = useFetch<CountdownItem[]>({
     url: '/api/countdown',
     initialData: [],
     transform,
-    refreshInterval: REFRESH_MS,
+    refreshInterval: COUNTDOWN_REFRESH_MS,
     label: 'countdowns',
-    enabled: givenItems === undefined,
+    enabled: fetching,
     pollWhileIdle: true,
   });
+
+  // "Sync now" in Settings (and adding a calendar) updates the calendar views
+  // straight away; do the same here instead of waiting for the next poll.
+  React.useEffect(() => {
+    if (!fetching) return;
+    const handler = () => { void refresh(); };
+    window.addEventListener(CALENDAR_SYNCED_EVENT, handler);
+    return () => window.removeEventListener(CALENDAR_SYNCED_EVENT, handler);
+  }, [fetching, refresh]);
   const items = givenItems ?? data;
   const [first, ...rest] = items;
   // Short widgets show only the next countdown.
@@ -72,7 +91,7 @@ export function CountdownWidget({ className, gridH, items: givenItems }: Countdo
       widgetType="countdown"
       icon={<Hourglass className="h-4 w-4" />}
       size="medium"
-      loading={givenItems === undefined && loading && items.length === 0}
+      loading={fetching && loading && items.length === 0}
       error={error}
       className={className}
     >
