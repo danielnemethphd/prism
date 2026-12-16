@@ -1,6 +1,7 @@
 import { ComponentType, lazy } from 'react';
 import { ClockWidget } from './ClockWidget';
 import { WeatherWidget } from './WeatherWidget';
+import { CUSTOM_WIDGETS, CUSTOM_SCREENSAVER_WIDGETS } from '@/custom/widgets'; // CUSTOM: this home's widgets
 
 // Lazy-load non-default widgets to reduce initial bundle size
 const CalendarWidget = lazy(() => import('./CalendarWidget').then(m => ({ default: m.CalendarWidget })));
@@ -189,6 +190,7 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
     defaultW: 12,
     defaultH: 12,
   },
+  ...CUSTOM_WIDGETS, // CUSTOM: this home's widgets (src/custom/widgets)
 };
 
 export const ALL_WIDGET_TYPES = Object.keys(WIDGET_REGISTRY);
@@ -207,4 +209,5 @@ export const SCREENSAVER_WIDGETS = [
   { id: 'wishes', label: 'Wishes' },
   { id: 'busTracking', label: 'Bus Tracker' },
   { id: 'nowNext', label: 'Now & Next' },
+  ...CUSTOM_SCREENSAVER_WIDGETS, // CUSTOM
 ];
