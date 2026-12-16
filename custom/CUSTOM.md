@@ -1,0 +1,51 @@
+# This fork's customizations
+
+Everything this home adds to Prism, and every line it changes in upstream
+files, so an upstream merge knows what to keep.
+
+## Branches
+
+- `master` is this home's branch and what the Pi builds. Upstream is not
+  mirrored on a branch here; it is the `upstream` remote.
+- Changes go on `feat/<name>` branches and reach `master` by pull request.
+- Upstream updates arrive the same way: a `sync/upstream-<date>` branch that
+  merges `upstream/master`, opened as a pull request so the tests run first.
+
+```bash
+git remote add upstream https://github.com/sandydargoport/prism.git   # once
+git fetch upstream
+git checkout -b sync/upstream-$(date +%F) master
+git merge upstream/master
+```
+
+## Deploying to the Pi
+
+```bash
+bash ~/prism/custom/deploy/pi-update.sh
+```
+
+It pulls `master`, sets `data/` and `uploads/` to uid 1001 (the app's user in
+the container), then runs `docker compose up -d --build`.
+
+## Our code
+
+| Feature | Code | Docs |
+| --- | --- | --- |
+| Soundboard page (offered upstream, so laid out the upstream way) | `src/lib/soundboard/`, `src/components/soundboard/`, `src/app/soundboard/`, `src/app/api/soundboard/`, `public/soundboard/` | `docs/features/SOUNDBOARD.md` |
+| Custom widgets | `src/custom/widgets/` | `src/custom/widgets/README.md` |
+| Countdown widget | `src/custom/widgets/CountdownWidget.tsx`, `src/custom/countdown/`, `src/app/api/countdown/` | `src/custom/widgets/README.md` |
+
+None of it changes the database schema.
+
+## Lines changed in upstream files
+
+Each is marked `// CUSTOM` where the file allows comments. After an upstream
+merge, check they are still there.
+
+| File | Change | For |
+| --- | --- | --- |
+| `src/components/widgets/widgetRegistry.ts` | Import, then spread `CUSTOM_WIDGETS` into `WIDGET_REGISTRY` and `CUSTOM_SCREENSAVER_WIDGETS` into `SCREENSAVER_WIDGETS` (3 lines) | Custom widgets |
+| `src/lib/constants/navItems.ts` | `Music` icon import and the Soundboard nav entry | Soundboard |
+| `src/i18n/messages/en.json`, `de.json` | `nav.soundboard` label | Soundboard |
+| `src/lib/constants/layoutTemplates.ts` | `/soundboard` in `NEW_INSTALL_HIDDEN_PAGES` | Soundboard |
+| `src/app/help/HelpView.tsx`, `docs/HELP.md`, `docs/CHANGELOG.md`, `docs/credits.md`, `docs/features-index.md`, `mkdocs.yml` | Soundboard help, docs and credits | Soundboard |
