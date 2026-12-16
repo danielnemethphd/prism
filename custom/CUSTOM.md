@@ -34,7 +34,7 @@ the container), then runs `docker compose up -d --build`.
 | Soundboard page (offered upstream, so laid out the upstream way) | `src/lib/soundboard/`, `src/components/soundboard/`, `src/app/soundboard/`, `src/app/api/soundboard/`, `public/soundboard/` | `docs/features/SOUNDBOARD.md` |
 | Custom widgets | `src/custom/widgets/` | `src/custom/widgets/README.md` |
 | Countdown widget | `src/custom/widgets/CountdownWidget.tsx`, `src/custom/countdown/`, `src/app/api/countdown/` | `src/custom/widgets/README.md` |
-| Meal plan import (photo or pasted text) | `src/custom/mealplan/`, `src/app/api/meal-plan-import/`, `@anthropic-ai/sdk` dependency, `ANTHROPIC_API_KEY` in `.env.example` | `src/custom/mealplan/README.md` |
+| Meal plan import (photo or pasted text) and Shop for this week | `src/custom/mealplan/`, `src/app/api/meal-plan-import/`, `@anthropic-ai/sdk` dependency, `ANTHROPIC_API_KEY` in `.env.example` | `src/custom/mealplan/README.md` |
 
 None of it changes the database schema.
 
@@ -46,7 +46,7 @@ merge, check they are still there.
 | File | Change | For |
 | --- | --- | --- |
 | `src/components/widgets/widgetRegistry.ts` | Import, then spread `CUSTOM_WIDGETS` into `WIDGET_REGISTRY` and `CUSTOM_SCREENSAVER_WIDGETS` into `SCREENSAVER_WIDGETS` (3 lines) | Custom widgets |
-| `src/app/meals/MealsView.tsx` | Import, `Camera` icon, `showImportModal` state, the menu item and the modal (marked `CUSTOM: meal plan import`) | Meal plan import |
+| `src/app/meals/MealsView.tsx` | Imports, `Camera` and `ShoppingCart` icons, `showImportModal` and `showShopModal` state, two menu items and two modals (marked `CUSTOM: meal plan import` and `CUSTOM: shop for this week`) | Meal plan import, Shop for this week |
 | `src/lib/constants/navItems.ts` | `Music` icon import and the Soundboard nav entry | Soundboard |
 | `src/i18n/messages/en.json`, `de.json` | `nav.soundboard` label | Soundboard |
 | `src/lib/constants/layoutTemplates.ts` | `/soundboard` in `NEW_INSTALL_HIDDEN_PAGES` | Soundboard |
