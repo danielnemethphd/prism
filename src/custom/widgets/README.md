@@ -31,13 +31,14 @@ don't reuse an id upstream already has.
 Counts down to the next calendar events whose title contains `#countdown`
 (any case), for example `Ski trip #countdown`. Add the marker in the iCloud
 Calendar app on a phone; it reaches the wall at the next calendar sync (every
-10 minutes). The marker is hidden on screen.
+10 minutes), or straight away after **Sync now** in Settings, Calendars. The marker is hidden on screen.
 
 - The soonest event shows large ("9 days until Christmas"), with up to four
   more listed below when the widget is at least 10 rows tall.
 - Looks a year ahead, which is how far calendar sync reaches.
 - A repeating marked event counts down to its next occurrence only.
 - Days are calendar days in the household time zone (Settings), so it flips
-  at midnight, not 24 hours before the event. It refreshes every 15 minutes.
+  at midnight, not 24 hours before the event. It asks the server again every minute (every 2.5 minutes at the minimal
+  performance level), so an edited event shows a minute or two after the sync.
 
 Data: `GET /api/countdown` returns `{ countdowns: [{ id, title, dateKey, days, color }] }`.

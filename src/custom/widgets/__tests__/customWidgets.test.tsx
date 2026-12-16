@@ -2,10 +2,10 @@
  * @jest-environment jsdom
  */
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { WIDGET_REGISTRY, ALL_WIDGET_TYPES, SCREENSAVER_WIDGETS } from '@/components/widgets/widgetRegistry';
 import { CUSTOM_WIDGETS } from '@/custom/widgets';
-import { CountdownWidget } from '@/custom/widgets/CountdownWidget';
+import { CountdownWidget, COUNTDOWN_REFRESH_MS } from '@/custom/widgets/CountdownWidget';
 import type { CountdownItem } from '@/custom/countdown/countdown';
 
 describe('custom widget seam', () => {
@@ -48,5 +48,37 @@ describe('CountdownWidget', () => {
   it('explains the marker when nothing is marked', () => {
     render(<CountdownWidget items={[]} />);
     expect(screen.getByText(/#countdown/)).toBeTruthy();
+  });
+});
+
+describe('CountdownWidget refresh', () => {
+  const okResponse = (titles: string[]) => ({
+    ok: true,
+    json: async () => ({ countdowns: titles.map((t, i) => item(String(i), t, 5)) }),
+  });
+  let fetchMock: jest.Mock;
+  const realFetch = global.fetch;
+
+  beforeEach(() => {
+    fetchMock = jest.fn();
+    global.fetch = fetchMock as unknown as typeof fetch;
+  });
+  afterEach(() => {
+    global.fetch = realFetch;
+  });
+
+  it('polls at least every few minutes', () => {
+    expect(COUNTDOWN_REFRESH_MS).toBeLessThanOrEqual(2 * 60 * 1000);
+  });
+
+  it('refetches when a calendar sync finishes', async () => {
+    fetchMock.mockResolvedValueOnce(okResponse(['Old trip'])).mockResolvedValue(okResponse(['New trip']));
+    render(<CountdownWidget />);
+    await waitFor(() => expect(screen.getByTestId('countdown-hero').textContent).toContain('Old trip'));
+
+    act(() => { window.dispatchEvent(new Event('prism:calendar-synced')); });
+
+    await waitFor(() => expect(screen.getByTestId('countdown-hero').textContent).toContain('New trip'));
+    expect(fetchMock.mock.calls.every(([url]) => url === '/api/countdown')).toBe(true);
   });
 });
