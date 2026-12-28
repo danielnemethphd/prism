@@ -66,6 +66,8 @@ import { CanvasBackdrop, idleInk } from '@/components/screensaver/IdleBackdrop';
 import { canvasCaption, canvasDarkness, type CanvasToggles } from '@/lib/canvasScene';
 import { useViewportSize } from '@/lib/hooks/useViewportSize';
 import { useScreensaverMotion } from '@/components/screensaver/useScreensaverMotion';
+import { useTheme } from '@/components/providers'; // CUSTOM: a theme's own home screen
+import { hasThemedHome, ThemedHome } from '@/custom/themes/homeScreens'; // CUSTOM: a theme's own home screen
 
 class WidgetBoundary extends React.Component<
   { name: string; children: React.ReactNode },
@@ -100,6 +102,7 @@ export function Dashboard({
   slug,
 }: DashboardProps) {
   const router = useRouter();
+  const themeId = useTheme().palette.id; // CUSTOM: a theme's own home screen
 
   const { activeUser, requireAuth, clearActiveUser } = useAuth();
   const { confirm: confirmAction, dialogProps: confirmDialogProps } = useConfirmDialog();
@@ -493,6 +496,22 @@ export function Dashboard({
   // remount the dashboard under it. While editing, the text size picked on
   // Look shows at once (#1350), before Done saves it.
   const zoomStyle = layout.isEditing ? zoomFor(layout.editingFontScale, schedule.pageScale) : schedule.zoomStyle;
+  // CUSTOM: a theme may bring its own home screen (src/custom/themes). Only at
+  // `/`, and never while editing, so the dashboard under it stays as it was.
+  const themedHomeScreen = !slug && !layout.isEditing && hasThemedHome(themeId) && (
+    <WidgetErrorBoundary>
+      <ThemedHome
+        themeId={themeId}
+        events={data.calendar.events}
+        eventsLoading={data.calendar.loading}
+        chores={data.chores.chores}
+        onCompleteChore={widgetProps.chores?.onChoreComplete as ((id: string) => void) | undefined}
+        onOpenEvent={eventSheet.open}
+        pinFree={pinFree}
+        bottomOffset={bottomOffset}
+      />
+    </WidgetErrorBoundary>
+  );
   if (isMobile) {
     // Today reads as a phone Today (#928); a grid layout keeps its cards.
     const phoneToday = todayPage;
@@ -505,7 +524,9 @@ export function Dashboard({
           showWallpaper={phoneToday}
           cardTools={!phoneToday}
         >
-          {phoneToday ? (
+          {themedHomeScreen ? ( // CUSTOM
+            <>{themedHomeScreen}{eventSheet.element}{whoDidIt.element}</>
+          ) : phoneToday ? (
             <WidgetErrorBoundary>
               <PhoneToday
                 parts={layout.activeWidgets}
@@ -677,6 +698,8 @@ export function Dashboard({
                 )}
               </WidgetErrorBoundary>
             </div>
+          ) : themedHomeScreen ? ( // CUSTOM
+            themedHomeScreen
           ) : todayPage ? (
             // Today (#907): one scene over the photo instead of the grid. While
             // editing it stays the scene, so the Widgets sheet's changes show
