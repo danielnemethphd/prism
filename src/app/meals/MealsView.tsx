@@ -25,6 +25,7 @@ import {
   BookOpen,
   ChevronDown,
   Soup,
+  Camera, // CUSTOM: meal plan import
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -38,6 +39,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { RecipeSyncModal } from '@/components/sync/RecipeSyncModal';
+import { ImportMealPlanModal } from '@/custom/mealplan/ImportMealPlanModal'; // CUSTOM: meal plan import
 import { PageWrapper, SubpageHeader, FilterBar } from '@/components/layout';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -88,6 +90,7 @@ export function MealsView() {
     'prism-meals-filter-types', [], isMealType,
   );
   const [showSyncModal, setShowSyncModal] = useState(false);
+  const [showImportModal, setShowImportModal] = useState(false); // CUSTOM: meal plan import
   const orderedDays = ALL_DAYS.map(
     (_, i) => ALL_DAYS[(weekStartsOn + i) % ALL_DAYS.length]
   ) as readonly Meal['dayOfWeek'][];
@@ -129,6 +132,11 @@ export function MealsView() {
                 <DropdownMenuItem onClick={handleSyncWithAuth}>
                   <Soup className="h-4 w-4 mr-2 text-muted-foreground" />
                   Sync meal plan (Tandoor / Mealie)…
+                </DropdownMenuItem>
+                {/* CUSTOM: meal plan import */}
+                <DropdownMenuItem onClick={() => setShowImportModal(true)}>
+                  <Camera className="h-4 w-4 mr-2 text-muted-foreground" />
+                  Import meal plan (photo or text)…
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -230,6 +238,16 @@ export function MealsView() {
         )}
         {showSyncModal && (
           <RecipeSyncModal entity="meals" onClose={() => setShowSyncModal(false)} onSynced={refresh} />
+        )}
+        {/* CUSTOM: meal plan import */}
+        {showImportModal && (
+          <ImportMealPlanModal
+            weekOf={weekOfString}
+            weekLabel={`${format(currentWeek, 'MMM d')} - ${format(addDays(currentWeek, 6), 'MMM d')}`}
+            dayOptions={orderedDays}
+            onClose={() => setShowImportModal(false)}
+            onImported={refresh}
+          />
         )}
       </div>
       <ConfirmDialog {...confirmDialogProps} />
