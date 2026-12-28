@@ -7,6 +7,7 @@
  */
 import type { Theme } from './tokens';
 import { PAPER as PAPER_TOKENS } from '@/lib/design/tokens';
+import { CUSTOM_THEMES } from '@/custom/themes'; // CUSTOM: this home's themes
 
 export const DEFAULT_THEME_ID = 'prism';
 
@@ -359,7 +360,9 @@ const PAPER: Theme = {
   dark: PAPER_TOKENS.dark,
 };
 
-export const BUILTIN_THEMES: Theme[] = [PRISM, PAPER, CLAY, HARVEST, SNOW_DAY, ARCADE, NOTICE_BOARD];
+export const BUILTIN_THEMES: Theme[] = [PRISM, PAPER, CLAY, HARVEST, SNOW_DAY, ARCADE, NOTICE_BOARD,
+  ...CUSTOM_THEMES, // CUSTOM: this home's themes (src/custom/themes)
+];
 
 export function getBuiltinTheme(id: string): Theme | undefined {
   return BUILTIN_THEMES.find((t) => t.id === id);
