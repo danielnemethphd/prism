@@ -34,6 +34,8 @@ import { ImportPaprikaModal } from './ImportPaprikaModal';
 import { ImportTextModal } from './ImportTextModal';
 import { BulkImportRecipesModal } from '@/custom/recipes/BulkImportRecipesModal'; // CUSTOM: recipe bank import
 import { Files } from 'lucide-react'; // CUSTOM: recipe bank import
+import { RecipeVersions } from '@/custom/recipes/RecipeVersions'; // CUSTOM: recipe versions
+import { versionCopy } from '@/custom/recipes/versions'; // CUSTOM: recipe versions
 import { RecipeSyncModal } from '@/components/sync/RecipeSyncModal';
 import type { ParsedRecipeText } from '@/lib/utils/recipeTextParser';
 import { latestRecord } from '@/lib/utils/latestRecord';
@@ -246,6 +248,14 @@ export function RecipesView() {
           onAddToShoppingList={async (listId, ingredients) => {
             for (const ing of ingredients) await addShoppingItem(listId, { name: ing.text });
           }}
+          customSection={ /* CUSTOM: recipe versions */
+            <RecipeVersions recipe={selectedRecipe} recipes={recipes} onOpen={setSelectedRecipe}
+              onSaveVersion={async () => {
+                if (!await requireAuth('Save Recipe', 'Please log in to save a recipe')) return;
+                setSelectedRecipe(await createRecipe(versionCopy(selectedRecipe, recipes)));
+                setShowEditModal(true);
+              }} />
+          }
         />
       )}
 
