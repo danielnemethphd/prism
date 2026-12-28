@@ -12,7 +12,7 @@ import { logError } from '@/lib/utils/logError';
  */
 export async function GET() {
   const auth = await getDisplayAuth();
-  if (!auth) return NextResponse.json({ state: EMPTY_STATE, party: [] });
+  if (!auth) return NextResponse.json({ state: EMPTY_STATE, party: [], skills: {} });
   try {
     return NextResponse.json(await loadQuestLog());
   } catch (error) {

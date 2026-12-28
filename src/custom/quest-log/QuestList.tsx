@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import type { PartyCharacter } from './party';
 import { dueText, groupQuests, questLevel, type Quest, type QuestSection } from './quests';
 import { DIFFICULTY_TEXT, HEADER_BAR } from './look';
+import { PROFESSION_LABEL } from './professions';
 import { Sprite } from './Sprite';
 
 /** The tick that puts a quest on the home screen, as the game's does for its map. */
@@ -49,6 +50,7 @@ function QuestRow({ quest, level, today, choosing, onOpen, onTrack }: {
             [{level}] {quest.title}
           </span>
           {quest.objectives.map((o) => <span key={o.id} className="block text-sm">- {o.title}</span>)}
+          {quest.profession && <span className="block text-sm text-[#d8cbb0]">- Trains {PROFESSION_LABEL[quest.profession]}</span>}
           {quest.waiting && <span className="block text-sm">- Ready to turn in to a parent</span>}
           {due && <span className={cn('block text-sm', due.overdue ? 'text-[#ff8a80]' : 'text-[#d8cbb0]')}>- {due.text}</span>}
         </span>

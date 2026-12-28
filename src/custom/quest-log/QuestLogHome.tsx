@@ -27,7 +27,7 @@ const CHOOSING_MS = 3 * 60 * 1000;
 
 /** The home screen of the Quest Log theme. */
 export function QuestLogHome({ events, eventsLoading, chores, onCompleteChore, onOpenEvent, pinFree, bottomOffset = 0 }: ThemedHomeProps) {
-  const log = useQuestLog(pinFree);
+  const log = useQuestLog(pinFree, chores);
   const { state, party, tasks, change } = log;
   const now = useNow(30_000);
   const { today, timeZone } = useDisplayToday();
@@ -117,6 +117,7 @@ export function QuestLogHome({ events, eventsLoading, chores, onCompleteChore, o
           }}
           onCompleteObjective={(id) => { void log.completeTask(id); }}
           onDifficulty={(difficulty) => { void change({ op: 'difficulty', ref: open.ref, difficulty }); }}
+          onProfession={(profession) => { void change({ op: 'profession', ref: open.ref, profession }); }}
           onTrack={(tracked) => track(open.ref, tracked)}
         />
       )}
@@ -124,6 +125,7 @@ export function QuestLogHome({ events, eventsLoading, chores, onCompleteChore, o
         <CharacterDialog
           key={picked.id}
           member={picked}
+          skills={log.skills[picked.id] ?? {}}
           onClose={() => setPickedId(null)}
           onSave={(character) => { setPickedId(null); void change({ op: 'character', memberId: picked.id, character }); }}
         />

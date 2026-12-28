@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button';
 import type { PartyCharacter } from './party';
 import { CLASSES, HAIR_STYLES, HAIRS, MAX_LEVEL, MIN_LEVEL, SKINS, type Character } from './state';
 import { capitalize } from './look';
+import type { Skills } from './professions';
+import { ProfessionBars } from './ProfessionBars';
 import { Sprite } from './Sprite';
 
 /** A row of choices, each drawn as the character would look with it. */
@@ -38,15 +40,32 @@ function Choices<T extends string>({ label, options, value, preview, onPick }: {
   );
 }
 
-/** Pick someone's class, level and looks. */
-export function CharacterDialog({ member, onClose, onSave }: {
+/** Someone's character sheet: their professions, and behind a button their class, level and looks. */
+export function CharacterDialog({ member, skills, onClose, onSave }: {
   member: PartyCharacter;
+  skills: Skills[string];
   onClose: () => void;
   onSave: (character: Character) => void;
 }) {
+  const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(member.character);
   const set = (part: Partial<Character>) => setDraft((d) => ({ ...d, ...part }));
   const step = (by: number) => set({ level: Math.min(MAX_LEVEL, Math.max(MIN_LEVEL, draft.level + by)) });
+  if (!editing) {
+    return (
+      <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+        <DialogContent className="max-w-2xl" data-character-dialog>
+          <DialogTitle>{member.name}</DialogTitle>
+          <DialogDescription>Level {member.character.level} {capitalize(member.character.class)}. Finished chores raise professions.</DialogDescription>
+          <div className="flex flex-col items-center gap-6 sm:flex-row">
+            <Sprite character={member.character} className="h-36 w-32 shrink-0" />
+            <div className="w-full flex-1"><ProfessionBars skills={skills} /></div>
+          </div>
+          <Button variant="outline" size="lg" className="min-h-[52px] w-full" onClick={() => setEditing(true)}>Change class and looks</Button>
+        </DialogContent>
+      </Dialog>
+    );
+  }
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
       <DialogContent className="max-w-2xl" data-character-dialog>

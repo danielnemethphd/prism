@@ -18,11 +18,21 @@ a game, and none should be added, because this fork is public.
   repeating event. A repeating task's choices pass to its next round.
 - **Characters:** tap someone to change class, level and looks. A child can
   change their own; a parent can change anyone's.
+- **Professions:** a finished chore raises one skill for whoever did it, once a
+  parent has approved it if it needs that. Dishes train Cooking, laundry
+  Tailoring, cleaning Alchemy, yard Herbalism, pets Beast Taming, trash Mining
+  and anything else Engineering; tap a chore to pick another. A chore gives 1
+  skill, plus 1 for every 5 points it pays, up to 5. Ranks end at 75
+  (Apprentice), 150 (Journeyman), 225 (Expert) and 300 (Artisan). Chores done
+  before this existed count too. Tap a character to see their skills.
 
 ## Where things are stored
 
 One row in Prism's `settings` table, key `questLog` (`state.ts`), through
 `/api/quest-log`. No schema change. Deleting the row resets the choices.
+
+Skills are worked out from Prism's chore history. A second row, `questLogSkills`,
+remembers what each chore taught, because Prism deletes a chore's history with it.
 
 ## Adding another theme
 

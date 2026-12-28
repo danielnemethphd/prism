@@ -5,6 +5,7 @@ import type { CalendarEvent } from '@/types/calendar';
 import { parseEventId } from '@/lib/utils/occurrenceId';
 import { eventStartDisplayDate, isCalendarEventPast } from '@/lib/utils/timeFormat';
 import { addDaysToKey, calendarDaysBetween } from '@/lib/utils/zonedDate';
+import { choreProfession, type Profession } from './professions';
 import { MAX_LEVEL, MIN_LEVEL, type Character, type Difficulty, type QuestState } from './state';
 
 /** How far a quest's level sits from its character's: what makes it that colour. */
@@ -33,6 +34,8 @@ export type Quest = {
   /** A chore ticked and waiting for a parent. */
   waiting: boolean;
   points: number;
+  /** What a chore trains. */
+  profession?: Profession;
   tracked: boolean;
   /** Open subtasks, shown as the quest's objectives. */
   objectives: Array<{ id: string; title: string }>;
@@ -92,6 +95,7 @@ export function buildQuests(tasks: Task[], chores: Chore[], state: QuestState): 
       dueDate: c.nextDue, dueTime: c.nextDueTime ?? undefined, assignedTo: c.assignedTo,
       difficulty: state.difficulty[ref] ?? choreDifficulty(c.pointValue),
       picked: ref in state.difficulty, waiting: !!c.pendingApproval, points: c.pointValue, tracked: !untracked.has(ref),
+      profession: c.kind === 'reminder' ? undefined : choreProfession(c.category, state.professions[ref]),
       objectives: [],
     };
   });

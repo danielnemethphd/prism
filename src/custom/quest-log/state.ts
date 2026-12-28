@@ -5,6 +5,7 @@
  * schema change. Prism's own tasks, chores, events and members are only read.
  */
 import { z } from 'zod';
+import { PROFESSIONS } from './professions';
 
 export const QUEST_LOG_SETTING = 'questLog';
 
@@ -42,10 +43,12 @@ export const questStateSchema = z.object({
   untracked: z.array(refSchema).max(MAX_REFS).catch([]).default([]),
   difficulty: z.record(refSchema, z.enum(DIFFICULTIES)).catch({}).default({}),
   characters: z.record(z.string(), characterSchema).catch({}).default({}),
+  /** Chores someone moved to another profession than their category's. */
+  professions: z.record(refSchema, z.enum(PROFESSIONS)).catch({}).default({}),
 });
 export type QuestState = z.infer<typeof questStateSchema>;
 
-export const EMPTY_STATE: QuestState = { untracked: [], difficulty: {}, characters: {} };
+export const EMPTY_STATE: QuestState = { untracked: [], difficulty: {}, characters: {}, professions: {} };
 
 /** The stored row, whatever is in it; a damaged part reads as unset. */
 export function parseState(value: unknown): QuestState {
@@ -60,6 +63,7 @@ export function parseState(value: unknown): QuestState {
 export const questChangeSchema = z.discriminatedUnion('op', [
   z.object({ op: z.literal('track'), ref: refSchema, tracked: z.boolean() }),
   z.object({ op: z.literal('difficulty'), ref: refSchema, difficulty: z.enum(DIFFICULTIES).nullable() }),
+  z.object({ op: z.literal('profession'), ref: refSchema.refine((r) => r.startsWith('chore:')), profession: z.enum(PROFESSIONS) }),
   z.object({ op: z.literal('character'), memberId: z.string().uuid(), character: characterSchema }),
 ]);
 export type QuestChange = z.infer<typeof questChangeSchema>;
@@ -75,6 +79,11 @@ export function applyChange(state: QuestState, change: QuestChange): QuestState 
       if (change.difficulty === null) return { ...state, difficulty: rest };
       const entries = [...Object.entries(rest), [change.ref, change.difficulty] as const].slice(-MAX_REFS);
       return { ...state, difficulty: Object.fromEntries(entries) };
+    }
+    case 'profession': {
+      const { [change.ref]: _old, ...rest } = state.professions;
+      const entries = [...Object.entries(rest), [change.ref, change.profession] as const].slice(-MAX_REFS);
+      return { ...state, professions: Object.fromEntries(entries) };
     }
     case 'character':
       return { ...state, characters: { ...state.characters, [change.memberId]: change.character } };
