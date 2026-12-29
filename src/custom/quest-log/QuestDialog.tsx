@@ -7,25 +7,31 @@ import { cn } from '@/lib/utils';
 import { DIFFICULTY_LABEL, dueText, questLevel, type Quest } from './quests';
 import { DIFFICULTIES, type Difficulty } from './state';
 import { DIFFICULTY_FILL } from './look';
-import { PROFESSION_LABEL, PROFESSIONS, skillGain, type Profession } from './professions';
+import { OwnerPicker } from './OwnerPicker';
+import type { PartyCharacter } from './party';
+import { PROFESSION_LABEL, type Training } from './professions';
+import { TrainingPicker } from './TrainingPicker';
 
 /** One quest: what it asks, how hard it is, whether it is on the home screen, and handing it in. */
-export function QuestDialog({ quest, characterLevel, today, onClose, onComplete, onCompleteObjective, onDifficulty, onProfession, onTrack }: {
+export function QuestDialog({ quest, party, characterLevel, today, onClose, onAssign, onComplete, onCompleteObjective, onDifficulty, onTrains, onTrack }: {
   quest: Quest;
+  party: PartyCharacter[];
   characterLevel: number;
   today: string;
   onClose: () => void;
+  /** Give it to someone, or to nobody. */
+  onAssign: (memberId: string | null) => void;
   onComplete: () => void;
   onCompleteObjective: (taskId: string) => void;
   onDifficulty: (difficulty: Difficulty | null) => void;
-  onProfession: (profession: Profession) => void;
+  onTrains: (trains: Training) => void;
   onTrack: (tracked: boolean) => void;
 }) {
   const facts = [
     quest.assignedTo ? `For ${quest.assignedTo.name}` : 'For anyone in the party',
     dueText(quest.dueDate, today)?.text,
     quest.points > 0 ? `Reward: ${quest.points} points` : null,
-    quest.profession ? `+${skillGain(quest.points)} ${PROFESSION_LABEL[quest.profession]}` : null,
+    quest.trains && quest.trains !== 'none' ? `+${quest.skill} ${PROFESSION_LABEL[quest.trains]}` : null,
   ].filter(Boolean);
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
@@ -47,6 +53,8 @@ export function QuestDialog({ quest, characterLevel, today, onClose, onComplete,
             </ul>
           </div>
         )}
+
+        <OwnerPicker party={party} ownerId={quest.assignedTo?.id} onPick={onAssign} />
 
         <div role="group" aria-label="Difficulty">
           <h4 className="mb-1 font-bold">Difficulty</h4>
@@ -71,22 +79,10 @@ export function QuestDialog({ quest, characterLevel, today, onClose, onComplete,
           )}
         </div>
 
-        {quest.profession && (
-          <div role="group" aria-label="Profession">
+        {quest.trains && (
+          <div>
             <h4 className="mb-1 font-bold">Trains</h4>
-            <div className="flex flex-wrap gap-1">
-              {PROFESSIONS.map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  aria-pressed={quest.profession === p}
-                  onClick={() => onProfession(p)}
-                  className="min-h-[44px] rounded-sm border border-border px-3 text-sm aria-pressed:border-foreground aria-pressed:bg-accent aria-pressed:text-accent-foreground"
-                >
-                  {PROFESSION_LABEL[p]}
-                </button>
-              ))}
-            </div>
+            <TrainingPicker value={quest.trains} onPick={onTrains} />
           </div>
         )}
 

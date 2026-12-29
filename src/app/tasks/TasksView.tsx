@@ -25,6 +25,7 @@ import { useIsMobile } from '@/lib/hooks/useIsMobile';
 import { useTaskGrouping } from '@/app/tasks/useTaskGrouping';
 import { TaskContentArea } from '@/app/tasks/TaskContentArea';
 import type { GroupBy } from '@/app/tasks/taskGroupTypes';
+import { saveProfession } from '@/custom/quest-log/ProfessionField'; // CUSTOM: quest log professions
 import { usePendingTaskDeletions } from '@/lib/hooks/usePendingTaskDeletions';
 import { PendingTaskDeletionsModal } from '@/app/tasks/PendingTaskDeletionsModal';
 
@@ -242,6 +243,7 @@ export function TasksView() {
                   }),
                 });
                 if (!res.ok) throw new Error('Failed to create task');
+                if (task.profession) await saveProfession('task', (await res.json()).id, task.profession); // CUSTOM: quest log professions
                 refreshTasks();
                 setShowAddModal(false);
               } catch (err) {
@@ -271,7 +273,7 @@ export function TasksView() {
                   method: 'PATCH', headers: { 'Content-Type': 'application/json' },
                   body: JSON.stringify({
                     title: updatedTask.title, description: updatedTask.description, priority: updatedTask.priority,
-                    category: updatedTask.category, assignedTo: updatedTask.assignedTo?.id,
+                    category: updatedTask.category, assignedTo: updatedTask.assignedTo?.id ?? null, // CUSTOM: "Anyone" was dropped, so it kept its owner
                     // null forwards as JSON null and triggers the server-side clear branch.
                     dueDate: updatedTask.dueDate,
                     dueTime: updatedTask.dueTime,

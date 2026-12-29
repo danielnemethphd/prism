@@ -9,6 +9,8 @@ export type ThemedHomeProps = {
   chores: Chore[];
   /** Ticks a chore, asking for a PIN or who did it as the Chores widget does. */
   onCompleteChore?: (choreId: string) => void | Promise<void>;
+  /** Loads the chores again after the home screen changed one. */
+  onChoresChanged?: () => void | Promise<void>;
   onOpenEvent: (event: CalendarEvent) => void;
   /** Whether this household lets the wall tick things without a PIN. */
   pinFree: () => Promise<boolean>;

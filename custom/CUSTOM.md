@@ -55,3 +55,6 @@ merge, check they are still there.
 | `src/app/help/HelpView.tsx`, `docs/HELP.md`, `docs/CHANGELOG.md`, `docs/credits.md`, `docs/features-index.md`, `mkdocs.yml` | Soundboard help, docs and credits | Soundboard |
 | `src/lib/themes/appThemes.ts` | Import, then spread `CUSTOM_THEMES` into `BUILTIN_THEMES` (2 lines) | Custom themes |
 | `src/components/dashboard/Dashboard.tsx` | Two imports, the theme id, the `themedHomeScreen` block, and one branch each in the phone and wall layouts | A theme's own home screen |
+| `src/app/tasks/TaskModal.tsx`, `src/app/chores/ChoreModal.tsx` | Import, `useProfessionPick`, saving it on submit, and the `ProfessionField` row | Professions on tasks and chores |
+| `src/app/tasks/TasksView.tsx`, `src/app/chores/useChoreModals.ts` | `saveProfession` for a new task or chore. `TasksView` also sends `null` for "Anyone", which upstream drops | Professions, and taking an owner off a task |
+| `src/app/api/tasks/[id]/route.ts` | Records who ticked a task in `completedBy` (2 lines) | Professions |

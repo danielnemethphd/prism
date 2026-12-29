@@ -4,6 +4,7 @@ const mockGetDisplayAuth = jest.fn();
 const mockRequireAuth = jest.fn();
 const mockLoad = jest.fn();
 const mockSave = jest.fn();
+const mockAssign = jest.fn();
 jest.mock('@/lib/auth', () => ({
   getDisplayAuth: () => mockGetDisplayAuth(),
   requireAuth: () => mockRequireAuth(),
@@ -13,7 +14,7 @@ jest.mock('@/lib/auth/apiTokens', () => ({ validateApiToken: jest.fn() }));
 jest.mock('@/lib/auth/session', () => ({ validateSession: jest.fn() }));
 jest.mock('@/lib/db/client', () => ({ db: {} }));
 jest.mock('@/lib/cache/rateLimit', () => ({ rateLimitGuard: async () => null }));
-jest.mock('@/custom/quest-log/server', () => ({ loadQuestLog: () => mockLoad(), saveQuestChange: (c: unknown) => mockSave(c) }));
+jest.mock('@/custom/quest-log/server', () => ({ loadQuestLog: () => mockLoad(), saveQuestChange: (c: unknown) => mockSave(c), assignQuest: (...a: unknown[]) => mockAssign(...a) }));
 
 import { GET, PATCH } from '@/app/api/quest-log/route';
 
@@ -53,4 +54,15 @@ it('lets a child change quests and their own character, not a parent’s', async
 it('refuses a change it does not know', async () => {
   mockRequireAuth.mockResolvedValue({ userId: ALEX, role: 'parent' });
   expect((await patch({ op: 'wipe' })).status).toBe(400);
+});
+
+it('hands an assignment on with who asked, and passes back why not', async () => {
+  const auth = { userId: EMMA, role: 'child' };
+  mockRequireAuth.mockResolvedValue(auth);
+  const assignment = { op: 'assign', ref: 'chore:a', memberId: EMMA };
+  mockAssign.mockResolvedValueOnce(null).mockResolvedValueOnce({ error: 'Somebody already has that quest', status: 409 });
+  expect((await patch(assignment)).status).toBe(200);
+  expect(mockAssign).toHaveBeenCalledWith(assignment, auth);
+  expect((await patch(assignment)).status).toBe(409);
+  expect((await patch({ ...assignment, ref: 'event:a' })).status).toBe(400);
 });

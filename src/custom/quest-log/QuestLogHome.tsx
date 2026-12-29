@@ -26,8 +26,8 @@ const RANGES = [{ label: 'Today', days: 1 }, { label: '3 days', days: 3 }, { lab
 const CHOOSING_MS = 3 * 60 * 1000;
 
 /** The home screen of the Quest Log theme. */
-export function QuestLogHome({ events, eventsLoading, chores, onCompleteChore, onOpenEvent, pinFree, bottomOffset = 0 }: ThemedHomeProps) {
-  const log = useQuestLog(pinFree, chores);
+export function QuestLogHome({ events, eventsLoading, chores, onCompleteChore, onChoresChanged, onOpenEvent, pinFree, bottomOffset = 0 }: ThemedHomeProps) {
+  const log = useQuestLog(pinFree, chores, onChoresChanged);
   const { state, party, tasks, change } = log;
   const now = useNow(30_000);
   const { today, timeZone } = useDisplayToday();
@@ -107,9 +107,11 @@ export function QuestLogHome({ events, eventsLoading, chores, onCompleteChore, o
       {open && (
         <QuestDialog
           quest={open}
+          party={party}
           characterLevel={party.find((p) => p.id === open.assignedTo?.id)?.character.level ?? sharedLevel}
           today={today}
           onClose={() => setOpenRef(null)}
+          onAssign={(memberId) => { void log.assign(open.ref, memberId); }}
           onComplete={() => {
             setOpenRef(null);
             if (open.kind === 'task') void log.completeTask(open.id);
@@ -117,7 +119,7 @@ export function QuestLogHome({ events, eventsLoading, chores, onCompleteChore, o
           }}
           onCompleteObjective={(id) => { void log.completeTask(id); }}
           onDifficulty={(difficulty) => { void change({ op: 'difficulty', ref: open.ref, difficulty }); }}
-          onProfession={(profession) => { void change({ op: 'profession', ref: open.ref, profession }); }}
+          onTrains={(profession) => { void change({ op: 'profession', ref: open.ref, profession }); }}
           onTrack={(tracked) => track(open.ref, tracked)}
         />
       )}
