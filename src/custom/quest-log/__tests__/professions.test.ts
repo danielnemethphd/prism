@@ -1,15 +1,31 @@
 import { choreProfession, rankOf, skillGain, skillUps, totalSkills, updateLedger, type Completion } from '../professions';
 import { applyChange, EMPTY_STATE, questChangeSchema } from '../state';
 
-const dishes = { id: 'dishes', category: 'dishes' };
-const lawn = { id: 'lawn', category: 'yard' };
+const dishes = { id: 'dishes', category: 'other', title: 'Cook dinner' };
+const lawn = { id: 'lawn', category: 'yard', title: 'Mow the lawn' };
 const did = (choreId: string, times: number, points = 0): Completion[] => Array.from({ length: times }, () => ({ memberId: 'emma', choreId, points }));
 const base = { memberIds: ['emma'], chores: [dishes, lawn], picked: {} };
 
 it('trains by category until someone picks', () => {
-  expect(choreProfession('laundry', undefined)).toBe('tailoring');
-  expect(choreProfession('laundry', 'cooking')).toBe('cooking');
-  expect(choreProfession('new upstream category', undefined)).toBe('engineering');
+  expect(choreProfession({ category: 'laundry', title: 'Whites' }, undefined)).toBe('tailoring');
+  expect(choreProfession({ category: 'laundry', title: 'Whites' }, 'cooking')).toBe('cooking');
+  expect(choreProfession({ category: 'new upstream category', title: 'Mystery' }, undefined)).toBe('engineering');
+});
+
+it.each([
+  ['Plan meals for the week', 'cooking'], ['Prep lunches', 'cooking'], ['Fix dinner', 'cooking'],
+  ['Put away clothes', 'tailoring'], ['Pick up dry cleaning', 'tailoring'],
+  ['Fix the kitchen sink', 'engineering'], ['Change the oil in the car', 'engineering'], ['Replace air filter', 'engineering'],
+  ['Clean up after dinner', 'alchemy'], ['Wash the car', 'alchemy'],
+  ['Buy dog food', 'trading'], ['Grocery run', 'trading'], ['Walk the dog', 'taming'], ['Water the plants', 'herbalism'],
+  ['Yard work', 'herbalism'], ['Pay the car insurance', 'scribing'], ['Homework', 'scribing'],
+])('reads "%s" as %s when the category does not say', (title, profession) => {
+  expect(choreProfession({ category: 'other', title }, undefined)).toBe(profession);
+  expect(choreProfession({ category: 'cleaning', title }, undefined)).toBe(profession);
+});
+
+it('leaves a chore with a clear category to that category', () => {
+  expect(choreProfession({ category: 'pets', title: 'Give Rex dinner' }, undefined)).toBe('taming');
 });
 
 it('gives more skill for a chore that pays more, up to 5', () => {
@@ -41,5 +57,5 @@ it('moves a chore’s skill with it when its profession changes', () => {
 });
 
 it('reports only what went up', () => {
-  expect(skillUps({ emma: { cooking: 2, mining: 5 } }, { emma: { cooking: 3, mining: 4 } })).toEqual([{ memberId: 'emma', profession: 'cooking', skill: 3 }]);
+  expect(skillUps({ emma: { cooking: 2, trading: 5 } }, { emma: { cooking: 3, trading: 4 } })).toEqual([{ memberId: 'emma', profession: 'cooking', skill: 3 }]);
 });

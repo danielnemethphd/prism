@@ -19,9 +19,13 @@ a game, and none should be added, because this fork is public.
 - **Characters:** tap someone to change class, level and looks. A child can
   change their own; a parent can change anyone's.
 - **Professions:** a finished chore raises one skill for whoever did it, once a
-  parent has approved it if it needs that. Dishes train Cooking, laundry
-  Tailoring, cleaning Alchemy, yard Herbalism, pets Beast Taming, trash Mining
-  and anything else Engineering; tap a chore to pick another. A chore gives 1
+  parent has approved it if it needs that. They are Cooking
+  (cooking, prepping and planning meals), Tailoring (laundry, clothes),
+  Engineering (car and house fixes, odd jobs), Alchemy (cleaning, dishes,
+  trash), Herbalism (yard, plants), Beast Taming (pets), Trading (shopping,
+  errands) and Scribing (bills, work, study). A chore's category picks one; for
+  Other and Cleaning, words in its title do first (`professions.ts`). Tap a
+  chore to pick another. A chore gives 1
   skill, plus 1 for every 5 points it pays, up to 5. Ranks end at 75
   (Apprentice), 150 (Journeyman), 225 (Expert) and 300 (Artisan). Chores done
   before this existed count too. Tap a character to see their skills.

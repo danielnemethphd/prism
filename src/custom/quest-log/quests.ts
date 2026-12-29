@@ -95,7 +95,7 @@ export function buildQuests(tasks: Task[], chores: Chore[], state: QuestState): 
       dueDate: c.nextDue, dueTime: c.nextDueTime ?? undefined, assignedTo: c.assignedTo,
       difficulty: state.difficulty[ref] ?? choreDifficulty(c.pointValue),
       picked: ref in state.difficulty, waiting: !!c.pendingApproval, points: c.pointValue, tracked: !untracked.has(ref),
-      profession: c.kind === 'reminder' ? undefined : choreProfession(c.category, state.professions[ref]),
+      profession: c.kind === 'reminder' ? undefined : choreProfession(c, state.professions[ref]),
       objectives: [],
     };
   });

@@ -43,7 +43,7 @@ export const questStateSchema = z.object({
   untracked: z.array(refSchema).max(MAX_REFS).catch([]).default([]),
   difficulty: z.record(refSchema, z.enum(DIFFICULTIES)).catch({}).default({}),
   characters: z.record(z.string(), characterSchema).catch({}).default({}),
-  /** Chores someone moved to another profession than their category's. */
+  /** Chores someone moved to another profession than the one worked out for them. */
   professions: z.record(refSchema, z.enum(PROFESSIONS)).catch({}).default({}),
 });
 export type QuestState = z.infer<typeof questStateSchema>;

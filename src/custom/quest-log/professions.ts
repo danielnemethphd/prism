@@ -1,30 +1,52 @@
 /**
  * Professions: skills that rise as someone does the chores tied to them. Every
- * chore trains one, by its category until someone picks another. No React, no I/O.
+ * chore trains one, by its title and category until someone picks another.
+ * No React, no I/O.
  */
 import { z } from 'zod';
 import type { Chore } from '@/types';
 
-export const PROFESSIONS = ['cooking', 'tailoring', 'alchemy', 'herbalism', 'taming', 'mining', 'engineering'] as const;
+export const PROFESSIONS = ['cooking', 'tailoring', 'engineering', 'alchemy', 'herbalism', 'taming', 'trading', 'scribing'] as const;
 export type Profession = (typeof PROFESSIONS)[number];
 
 export const PROFESSION_LABEL: Record<Profession, string> = {
-  cooking: 'Cooking', tailoring: 'Tailoring', alchemy: 'Alchemy', herbalism: 'Herbalism',
-  taming: 'Beast Taming', mining: 'Mining', engineering: 'Engineering',
+  cooking: 'Cooking', tailoring: 'Tailoring', engineering: 'Engineering', alchemy: 'Alchemy',
+  herbalism: 'Herbalism', taming: 'Beast Taming', trading: 'Trading', scribing: 'Scribing',
 };
 
 /** What kind of chore trains it, said on the character sheet. */
 export const PROFESSION_HINT: Record<Profession, string> = {
-  cooking: 'Dishes and kitchen', tailoring: 'Laundry', alchemy: 'Cleaning', herbalism: 'Yard',
-  taming: 'Pets', mining: 'Trash', engineering: 'Odd jobs',
+  cooking: 'Meals and prep', tailoring: 'Laundry and clothes', engineering: 'Car and house',
+  alchemy: 'Cleaning, dishes', herbalism: 'Yard and plants', taming: 'Pets',
+  trading: 'Shopping, errands', scribing: 'Bills, work, study',
 };
 
 const BY_CATEGORY: Record<Chore['category'], Profession> = {
-  dishes: 'cooking', laundry: 'tailoring', cleaning: 'alchemy', yard: 'herbalism', pets: 'taming', trash: 'mining', other: 'engineering',
+  dishes: 'alchemy', laundry: 'tailoring', cleaning: 'alchemy', yard: 'herbalism', pets: 'taming', trash: 'alchemy', other: 'engineering',
 };
 
-export function choreProfession(category: string, picked: Profession | undefined): Profession {
-  return picked ?? BY_CATEGORY[category as Chore['category']] ?? 'engineering';
+/**
+ * Prism has no category for cooking, repairs, errands or paperwork, so those
+ * chores sit under Other, or under Cleaning, which a new chore starts as. For
+ * these two the title decides first. The first match wins, so the order
+ * matters: "Buy dog food" is an errand and "Clean up after dinner" is cleaning.
+ */
+const VAGUE = new Set(['other', 'cleaning']);
+const BY_TITLE: Array<[Profession, RegExp]> = [
+  ['tailoring', /\b(laundry|cloth(es|ing)|dry cleaning|iron(ing)?|sew(ing)?|mend(ing)?|socks?|shirts?|uniforms?|bedding|linens?|towels)\b/i],
+  ['alchemy', /\b(clean(ing)?|wash(ing)?|wipe|vacuum(ing)?|sweep|mop|dust(ing)?|scrub|tidy|dishes|dishwasher|trash|garbage|recycling)\b/i],
+  ['trading', /\b(buy|shop(ping)?|grocer(y|ies)|errands?|pick up|drop off|return)\b/i],
+  ['taming', /\b(pets?|dogs?|cats?|puppy|kitten|litter|fish tank|hamster|vet)\b/i],
+  ['herbalism', /\b(yard|garden(ing)?|lawn|mow|plants?|weed(s|ing)?|rake|leaves)\b/i],
+  ['cooking', /\b(cook(ing)?|bak(e|ing)|meals?|breakfast|lunch(es)?|dinner|supper|recipes?|menu)\b/i],
+  ['scribing', /\b(bills?|tax(es)?|budget|insurance|paperwork|forms?|emails?|appointments?|schedule|homework|study|read(ing)?|work|report)\b/i],
+  ['engineering', /\b(fix(ing)?|repairs?|replace|install|assemble|cars?|oil|tires?|batter(y|ies)|light ?bulbs?|filters?|gutters?|leak(s|y)?)\b/i],
+];
+
+/** What a chore trains: the one someone picked, or a guess from what it says. */
+export function choreProfession({ category, title }: Omit<ChoreInfo, 'id'>, picked: Profession | undefined): Profession {
+  const byTitle = VAGUE.has(category) ? BY_TITLE.find(([, words]) => words.test(title))?.[0] : undefined;
+  return picked ?? byTitle ?? BY_CATEGORY[category as Chore['category']] ?? 'engineering';
 }
 
 export const MAX_SKILL = 300;
@@ -57,7 +79,7 @@ export function parseLedger(value: unknown): SkillLedger {
   return parsed.success ? parsed.data : {};
 }
 
-export type ChoreInfo = { id: string; category: string };
+export type ChoreInfo = { id: string; category: string; title: string };
 export type Completion = { memberId: string; choreId: string; points: number };
 
 /**
@@ -74,7 +96,7 @@ export function updateLedger(
     picked: Record<string, Profession>;
   },
 ): SkillLedger {
-  const living = new Map(chores.map((c) => [c.id, choreProfession(c.category, picked[`chore:${c.id}`])]));
+  const living = new Map(chores.map((c) => [c.id, choreProfession(c, picked[`chore:${c.id}`])]));
   const next: SkillLedger = {};
   for (const id of memberIds) {
     next[id] = Object.fromEntries(Object.entries(before[id] ?? {}).filter(([choreId]) => !living.has(choreId)));

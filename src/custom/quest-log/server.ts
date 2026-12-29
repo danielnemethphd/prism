@@ -42,7 +42,7 @@ async function loadSkills(memberIds: string[], state: QuestState): Promise<Skill
     const [saved] = await tx.select().from(settings).where(eq(settings.key, SKILLS_SETTING));
     return {
       row: saved,
-      living: await tx.select({ id: chores.id, category: chores.category }).from(chores).where(ne(chores.kind, 'reminder')),
+      living: await tx.select({ id: chores.id, category: chores.category, title: chores.title }).from(chores).where(ne(chores.kind, 'reminder')),
       completions: await tx
         .select({ memberId: choreCompletions.completedBy, choreId: choreCompletions.choreId, points: choreCompletions.pointsAwarded })
         .from(choreCompletions)
