@@ -58,6 +58,10 @@ describe('inheritRepeats', () => {
     const next = inheritRepeats(state, [{ id: 'new', repeatOfId: 'old' }]);
     expect(next.untracked).toEqual(['task:new']);
     expect(next.difficulty).toEqual({ 'task:new': 'hard' });
+    // The ticked one keeps what it trains, so its skill stays put.
+    const trained = inheritRepeats({ ...EMPTY_STATE, professions: { 'task:old': 'cooking' } }, [{ id: 'new', repeatOfId: 'old' }]);
+    expect(trained.professions).toEqual({ 'task:old': 'cooking', 'task:new': 'cooking' });
+    expect(inheritRepeats(trained, [{ id: 'new', repeatOfId: 'old' }])).toBe(trained);
     // Nothing left to hand on, so the next read writes nothing.
     expect(inheritRepeats(next, [{ id: 'new', repeatOfId: 'old' }])).toBe(next);
   });

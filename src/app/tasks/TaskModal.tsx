@@ -16,6 +16,7 @@ import { buildRepeatRule } from '@/lib/utils/repeatRule';
 import { todayKey } from '@/lib/utils/zonedDate';
 import { useTimeFormat } from '@/components/providers';
 import { Trash2 } from 'lucide-react';
+import { type Training, ProfessionField, useProfessionPick } from '@/custom/quest-log/ProfessionField'; // CUSTOM: quest log professions
 
 interface TaskList {
   id: string;
@@ -42,6 +43,7 @@ export function TaskModal({
     dueDate: string | null;
     dueTime: string | null;
     listId?: string;
+    profession?: Training; // CUSTOM: quest log professions
   }) => void;
   familyMembers: FamilyMember[];
   taskLists?: TaskList[];
@@ -62,9 +64,12 @@ export function TaskModal({
   const repeatStart = dueDate || todayKey(displayTimezone);
   const [repeat, setRepeat] = useState<Repeat>(() => repeatFromRule(task?.recurrenceRule, task?.dueDate || todayKey(displayTimezone), displayTimezone));
 
+  const profession = useProfessionPick('task', task?.id); // CUSTOM: quest log professions
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
+    if (task) profession.save(task.id); // CUSTOM: quest log professions
 
     const selectedMember = familyMembers.find((m) => m.id === assignedTo);
     const recurrenceRule = repeat.kind === 'none' ? null
@@ -84,6 +89,7 @@ export function TaskModal({
       dueTime: due && dueTime ? dueTime : null,
       listId: listId || undefined,
       recurrenceRule,
+      profession: profession.picked, // CUSTOM: quest log professions
     });
   };
 
@@ -195,6 +201,9 @@ export function TaskModal({
               placeholder="e.g., Errands, School, Home..."
             />
           </div>
+
+          {/* CUSTOM: quest log professions */}
+          {!task?.parentId && <ProfessionField pick={profession} title={title} category={category} />}
 
           {taskLists.length > 0 && (
             <div>

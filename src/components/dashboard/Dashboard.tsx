@@ -506,6 +506,7 @@ export function Dashboard({
         eventsLoading={data.calendar.loading}
         chores={data.chores.chores}
         onCompleteChore={widgetProps.chores?.onChoreComplete as ((id: string) => void) | undefined}
+        onChoresChanged={data.chores.refresh}
         onOpenEvent={eventSheet.open}
         pinFree={pinFree}
         bottomOffset={bottomOffset}

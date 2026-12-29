@@ -56,7 +56,7 @@ export function CharacterDialog({ member, skills, onClose, onSave }: {
       <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
         <DialogContent className="max-w-2xl" data-character-dialog>
           <DialogTitle>{member.name}</DialogTitle>
-          <DialogDescription>Level {member.character.level} {capitalize(member.character.class)}. Finished chores raise professions.</DialogDescription>
+          <DialogDescription>Level {member.character.level} {capitalize(member.character.class)}. Finished quests raise professions.</DialogDescription>
           <div className="flex flex-col items-center gap-6 sm:flex-row">
             <Sprite character={member.character} className="h-36 w-32 shrink-0" />
             <div className="w-full flex-1"><ProfessionBars skills={skills} /></div>

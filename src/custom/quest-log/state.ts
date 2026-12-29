@@ -5,7 +5,7 @@
  * schema change. Prism's own tasks, chores, events and members are only read.
  */
 import { z } from 'zod';
-import { PROFESSIONS } from './professions';
+import { TRAININGS } from './professions';
 
 export const QUEST_LOG_SETTING = 'questLog';
 
@@ -35,6 +35,9 @@ export type Character = z.infer<typeof characterSchema>;
 /** `task:<id>`, `chore:<id>` or `event:<id>`; a repeating event has one ref for the series. */
 const refSchema = z.string().regex(/^(task|chore|event):[\w:.@-]{1,200}$/);
 
+/** A task or a chore: something a person does. */
+const workRefSchema = refSchema.refine((r) => !r.startsWith('event:'));
+
 /** Far more than a household keeps open; the oldest go first past it. */
 export const MAX_REFS = 2000;
 
@@ -43,8 +46,8 @@ export const questStateSchema = z.object({
   untracked: z.array(refSchema).max(MAX_REFS).catch([]).default([]),
   difficulty: z.record(refSchema, z.enum(DIFFICULTIES)).catch({}).default({}),
   characters: z.record(z.string(), characterSchema).catch({}).default({}),
-  /** Chores someone moved to another profession than the one worked out for them. */
-  professions: z.record(refSchema, z.enum(PROFESSIONS)).catch({}).default({}),
+  /** What someone picked for a task or chore to train, over the one worked out for it. */
+  professions: z.record(refSchema, z.enum(TRAININGS)).catch({}).default({}),
 });
 export type QuestState = z.infer<typeof questStateSchema>;
 
@@ -63,10 +66,14 @@ export function parseState(value: unknown): QuestState {
 export const questChangeSchema = z.discriminatedUnion('op', [
   z.object({ op: z.literal('track'), ref: refSchema, tracked: z.boolean() }),
   z.object({ op: z.literal('difficulty'), ref: refSchema, difficulty: z.enum(DIFFICULTIES).nullable() }),
-  z.object({ op: z.literal('profession'), ref: refSchema.refine((r) => r.startsWith('chore:')), profession: z.enum(PROFESSIONS) }),
+  z.object({ op: z.literal('profession'), ref: workRefSchema, profession: z.enum(TRAININGS) }),
   z.object({ op: z.literal('character'), memberId: z.string().uuid(), character: characterSchema }),
 ]);
 export type QuestChange = z.infer<typeof questChangeSchema>;
+
+/** Whose task or chore it is. Saved on the task or chore itself, not in the state above. */
+export const assignSchema = z.object({ op: z.literal('assign'), ref: workRefSchema, memberId: z.string().uuid().nullable() });
+export type Assignment = z.infer<typeof assignSchema>;
 
 export function applyChange(state: QuestState, change: QuestChange): QuestState {
   switch (change.op) {
@@ -94,13 +101,16 @@ export function applyChange(state: QuestState, change: QuestChange): QuestState 
  * Ticking a repeating task makes a new one with its own id. Hand the old
  * one's choices to the new one, or a daily quest would lose its colour, and
  * come back to the home screen, every day. Returns `state` itself when there
- * is nothing to hand on.
+ * is nothing to hand on. What it trains is copied, not moved: the ticked one
+ * still counts towards that profession.
  */
 export function inheritRepeats(state: QuestState, repeats: Array<{ id: string; repeatOfId: string }>): QuestState {
   let next = state;
   for (const { id, repeatOfId } of repeats) {
     const from = `task:${repeatOfId}`;
     const to = `task:${id}`;
+    const training = next.professions[from];
+    if (training && !next.professions[to]) next = { ...next, professions: { ...next.professions, [to]: training } };
     const difficulty = next.difficulty[from];
     const hidden = next.untracked.includes(from);
     if (!difficulty && !hidden) continue;

@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDisplayAuth } from '@/lib/auth';
 import { withAuth } from '@/lib/api/withAuth';
-import { loadQuestLog, saveQuestChange } from '@/custom/quest-log/server';
-import { EMPTY_STATE, questChangeSchema } from '@/custom/quest-log/state';
+import { assignQuest, loadQuestLog, saveQuestChange } from '@/custom/quest-log/server';
+import { assignSchema, EMPTY_STATE, questChangeSchema } from '@/custom/quest-log/state';
 import { logError } from '@/lib/utils/logError';
 
 /**
@@ -24,7 +24,18 @@ export async function GET() {
 /** One change. A child may edit quests and their own character, not somebody else's. */
 export async function PATCH(request: NextRequest) {
   return withAuth(async (auth) => {
-    const parsed = questChangeSchema.safeParse(await request.json().catch(() => null));
+    const body: unknown = await request.json().catch(() => null);
+    const assignment = assignSchema.safeParse(body);
+    if (assignment.success) {
+      try {
+        const refused = await assignQuest(assignment.data, auth);
+        return refused ? NextResponse.json({ error: refused.error }, { status: refused.status }) : NextResponse.json({ ok: true });
+      } catch (error) {
+        logError('[quest-log] assign failed', error);
+        return NextResponse.json({ error: 'Could not change whose quest it is' }, { status: 500 });
+      }
+    }
+    const parsed = questChangeSchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: 'Invalid change' }, { status: 400 });
     const change = parsed.data;
     if (change.op === 'character' && auth.role !== 'parent' && change.memberId !== auth.userId) {

@@ -1,10 +1,10 @@
-import { choreProfession, rankOf, skillGain, skillUps, totalSkills, updateLedger, type Completion } from '../professions';
+import { choreProfession, rankOf, skillGain, skillUps, taskProfession, taskSkillGain, totalSkills, updateLedger, type Completion, type Trainer } from '../professions';
 import { applyChange, EMPTY_STATE, questChangeSchema } from '../state';
 
-const dishes = { id: 'dishes', category: 'other', title: 'Cook dinner' };
-const lawn = { id: 'lawn', category: 'yard', title: 'Mow the lawn' };
-const did = (choreId: string, times: number, points = 0): Completion[] => Array.from({ length: times }, () => ({ memberId: 'emma', choreId, points }));
-const base = { memberIds: ['emma'], chores: [dishes, lawn], picked: {} };
+const dishes: Trainer = { id: 'dishes', trains: 'cooking' };
+const lawn: Trainer = { id: 'lawn', trains: 'herbalism' };
+const did = (id: string, times: number, skill = 1): Completion[] => Array.from({ length: times }, () => ({ memberId: 'emma', id, skill }));
+const base = { memberIds: ['emma'], trainers: [dishes, lawn] };
 
 it('trains by category until someone picks', () => {
   expect(choreProfession({ category: 'laundry', title: 'Whites' }, undefined)).toBe('tailoring');
@@ -37,7 +37,7 @@ it('moves up a rank past each cap', () => {
 });
 
 it('adds up each profession and stops at 300', () => {
-  const ledger = updateLedger({}, { ...base, completions: [...did('dishes', 3, 5), ...did('lawn', 400)] });
+  const ledger = updateLedger({}, { ...base, completions: [...did('dishes', 3, 2), ...did('lawn', 400)] });
   expect(totalSkills(ledger)).toEqual({ emma: { cooking: 6, herbalism: 300 } });
 });
 
@@ -45,15 +45,33 @@ it('takes skill back for an undone tick, and keeps it when the chore is deleted'
   const two = updateLedger({}, { ...base, completions: did('dishes', 2) });
   const one = updateLedger(two, { ...base, completions: did('dishes', 1) });
   expect(totalSkills(one).emma).toEqual({ cooking: 1 });
-  const gone = updateLedger(two, { ...base, chores: [lawn], completions: [] });
+  const gone = updateLedger(two, { ...base, trainers: [lawn], completions: [] });
   expect(totalSkills(gone).emma).toEqual({ cooking: 2 });
 });
 
-it('moves a chore’s skill with it when its profession changes', () => {
-  const state = applyChange(EMPTY_STATE, { op: 'profession', ref: 'chore:dishes', profession: 'alchemy' });
-  const ledger = updateLedger({}, { ...base, picked: state.professions, completions: did('dishes', 2) });
-  expect(totalSkills(ledger).emma).toEqual({ alchemy: 2 });
-  expect(questChangeSchema.safeParse({ op: 'profession', ref: 'task:a', profession: 'alchemy' }).success).toBe(false);
+it('moves a chore’s skill with it when its profession changes, and drops it for none', () => {
+  const now = (trains: Trainer['trains']) => totalSkills(updateLedger({}, { ...base, trainers: [{ id: 'dishes', trains }], completions: did('dishes', 2) })).emma;
+  expect(now('alchemy')).toEqual({ alchemy: 2 });
+  expect(now('none')).toEqual({});
+});
+
+describe('tasks', () => {
+  it('reads the title, then the category, and trains nothing when neither says', () => {
+    expect(taskProfession({ title: 'Fix leaky faucet', category: 'Errands' }, undefined)).toBe('engineering');
+    expect(taskProfession({ title: 'Library', category: 'Errands' }, undefined)).toBe('trading');
+    expect(taskProfession({ title: 'Call Grandma' }, undefined)).toBe('none');
+    expect(taskProfession({ title: 'Fix leaky faucet' }, 'none')).toBe('none');
+  });
+
+  it('gives more skill for a higher priority', () => {
+    expect([taskSkillGain('low'), taskSkillGain(null), taskSkillGain('medium'), taskSkillGain('high')]).toEqual([1, 2, 2, 3]);
+  });
+});
+
+it('takes a pick for a task or a chore, not for an event', () => {
+  const change = (ref: string) => questChangeSchema.safeParse({ op: 'profession', ref, profession: 'none' }).success;
+  expect([change('task:a'), change('chore:a'), change('event:a')]).toEqual([true, true, false]);
+  expect(applyChange(EMPTY_STATE, { op: 'profession', ref: 'task:a', profession: 'cooking' }).professions).toEqual({ 'task:a': 'cooking' });
 });
 
 it('reports only what went up', () => {

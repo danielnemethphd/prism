@@ -5,7 +5,7 @@ import type { CalendarEvent } from '@/types/calendar';
 import { parseEventId } from '@/lib/utils/occurrenceId';
 import { eventStartDisplayDate, isCalendarEventPast } from '@/lib/utils/timeFormat';
 import { addDaysToKey, calendarDaysBetween } from '@/lib/utils/zonedDate';
-import { choreProfession, type Profession } from './professions';
+import { choreProfession, skillGain, taskProfession, taskSkillGain, type Training } from './professions';
 import { MAX_LEVEL, MIN_LEVEL, type Character, type Difficulty, type QuestState } from './state';
 
 /** How far a quest's level sits from its character's: what makes it that colour. */
@@ -34,8 +34,10 @@ export type Quest = {
   /** A chore ticked and waiting for a parent. */
   waiting: boolean;
   points: number;
-  /** What a chore trains. */
-  profession?: Profession;
+  /** What it trains; absent for one that cannot, a reminder or a subtask. */
+  trains?: Training;
+  /** How much skill finishing it gives. */
+  skill: number;
   tracked: boolean;
   /** Open subtasks, shown as the quest's objectives. */
   objectives: Array<{ id: string; title: string }>;
@@ -85,6 +87,7 @@ export function buildQuests(tasks: Task[], chores: Chore[], state: QuestState): 
       dueDate: t.dueDate, dueTime: t.dueTime, assignedTo: t.assignedTo,
       difficulty: state.difficulty[ref] ?? taskDifficulty(t.priority),
       picked: ref in state.difficulty, waiting: false, points: 0, tracked: !untracked.has(ref),
+      trains: t.parentId ? undefined : taskProfession(t, state.professions[ref]), skill: taskSkillGain(t.priority),
       objectives: open.filter((o) => o.parentId === t.id).map((o) => ({ id: o.id, title: o.title })),
     };
   });
@@ -95,7 +98,7 @@ export function buildQuests(tasks: Task[], chores: Chore[], state: QuestState): 
       dueDate: c.nextDue, dueTime: c.nextDueTime ?? undefined, assignedTo: c.assignedTo,
       difficulty: state.difficulty[ref] ?? choreDifficulty(c.pointValue),
       picked: ref in state.difficulty, waiting: !!c.pendingApproval, points: c.pointValue, tracked: !untracked.has(ref),
-      profession: c.kind === 'reminder' ? undefined : choreProfession(c, state.professions[ref]),
+      trains: c.kind === 'reminder' ? undefined : choreProfession(c, state.professions[ref]), skill: skillGain(c.pointValue),
       objectives: [],
     };
   });

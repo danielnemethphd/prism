@@ -50,7 +50,7 @@ function QuestRow({ quest, level, today, choosing, onOpen, onTrack }: {
             [{level}] {quest.title}
           </span>
           {quest.objectives.map((o) => <span key={o.id} className="block text-sm">- {o.title}</span>)}
-          {quest.profession && <span className="block text-sm text-[#d8cbb0]">- Trains {PROFESSION_LABEL[quest.profession]}</span>}
+          {quest.trains && quest.trains !== 'none' && <span className="block text-sm text-[#d8cbb0]">- Trains {PROFESSION_LABEL[quest.trains]}</span>}
           {quest.waiting && <span className="block text-sm">- Ready to turn in to a parent</span>}
           {due && <span className={cn('block text-sm', due.overdue ? 'text-[#ff8a80]' : 'text-[#d8cbb0]')}>- {due.text}</span>}
         </span>

@@ -17,6 +17,7 @@ import {
 import { getCategoryEmoji } from '@/app/chores/ChoreItem';
 import type { Chore, FamilyMember } from '@/types';
 import { usePets } from '@/lib/hooks/usePets';
+import { type Training, ProfessionField, useProfessionPick } from '@/custom/quest-log/ProfessionField'; // CUSTOM: quest log professions
 
 export function ChoreModal({
   chore,
@@ -30,7 +31,7 @@ export function ChoreModal({
 }: {
   chore?: Chore;
   onClose: () => void;
-  onSave: (chore: Omit<Chore, 'id' | 'createdAt'>) => void;
+  onSave: (chore: Omit<Chore, 'id' | 'createdAt'> & { profession?: Training }) => void; // CUSTOM: quest log professions
   onDelete?: () => void;
   onToggleEnabled?: () => void;
   familyMembers: FamilyMember[];
@@ -65,10 +66,13 @@ export function ChoreModal({
   const parsedDays = Number(customDays);
   const customDaysValue = Number.isInteger(parsedDays) && parsedDays >= 1 && parsedDays <= 365 ? parsedDays : null;
 
+  const profession = useProfessionPick('chore', chore?.id); // CUSTOM: quest log professions
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || (isReminder && !nextDueTime)) return;
     if (frequency === 'custom' && !customDaysValue) return;
+    if (chore) profession.save(chore.id); // CUSTOM: quest log professions
 
     const selectedMember = familyMembers.find((m) => m.id === assignedTo);
 
@@ -91,6 +95,7 @@ export function ChoreModal({
       nextDue: nextDue || undefined,
       nextDueTime: nextDueTime || null,
       timesPerDay: frequency === 'daily' ? timesPerDay : 1,
+      profession: profession.picked, // CUSTOM: quest log professions
     });
   };
 
@@ -138,6 +143,9 @@ export function ChoreModal({
               ))}
             </div>
           </div>
+
+          {/* CUSTOM: quest log professions */}
+          {!isReminder && <ProfessionField pick={profession} title={title} category={category} />}
 
           <div>
             <label className="text-sm font-medium">Frequency</label>

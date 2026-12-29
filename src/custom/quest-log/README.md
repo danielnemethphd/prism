@@ -18,25 +18,33 @@ a game, and none should be added, because this fork is public.
   repeating event. A repeating task's choices pass to its next round.
 - **Characters:** tap someone to change class, level and looks. A child can
   change their own; a parent can change anyone's.
-- **Professions:** a finished chore raises one skill for whoever did it, once a
-  parent has approved it if it needs that. They are Cooking
+- **Whose quest:** tap a quest to hand it to someone or put it back to Anyone.
+  A parent can give any quest to anyone. A child can take one that is nobody's.
+  It is the task's or chore's own assignee, so a repeating one stays theirs.
+- **Professions:** a finished task or chore raises one skill, once a parent has
+  approved it if it needs that. A chore counts for whoever did it. A task counts
+  for whose it is, or for whoever ticked it if it is nobody's (nobody, if the
+  wall ticked it without a PIN). They are Cooking
   (cooking, prepping and planning meals), Tailoring (laundry, clothes),
   Engineering (car and house fixes, odd jobs), Alchemy (cleaning, dishes,
   trash), Herbalism (yard, plants), Beast Taming (pets), Trading (shopping,
-  errands) and Scribing (bills, work, study). A chore's category picks one; for
-  Other and Cleaning, words in its title do first (`professions.ts`). Tap a
-  chore to pick another. A chore gives 1
-  skill, plus 1 for every 5 points it pays, up to 5. Ranks end at 75
-  (Apprentice), 150 (Journeyman), 225 (Expert) and 300 (Artisan). Chores done
-  before this existed count too. Tap a character to see their skills.
+  errands) and Scribing (bills, work, study). What one trains is worked out from words
+  in its title, a chore's category (used first, except Other and Cleaning) or
+  a task's own category (`professions.ts`). To choose it yourself, or None, tap
+  the quest, or use Profession in the forms on the Tasks and Chores pages, which
+  is there while this theme is on. A chore gives 1 skill, plus 1 for every 5
+  points it pays, up to 5; a task 1, 2 or 3 by priority. Subtasks give none.
+  Ranks end at 75 (Apprentice), 150 (Journeyman), 225 (Expert) and 300
+  (Artisan). Work done before this existed counts too. Tap a character to see
+  their skills.
 
 ## Where things are stored
 
 One row in Prism's `settings` table, key `questLog` (`state.ts`), through
 `/api/quest-log`. No schema change. Deleting the row resets the choices.
 
-Skills are worked out from Prism's chore history. A second row, `questLogSkills`,
-remembers what each chore taught, because Prism deletes a chore's history with it.
+Skills are worked out from Prism's finished tasks and chores. A second row,
+`questLogSkills`, remembers what each one taught, so deleting it takes no skill away.
 
 ## Adding another theme
 

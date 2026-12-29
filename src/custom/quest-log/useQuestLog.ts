@@ -27,12 +27,15 @@ function transform(json: unknown): QuestLogData {
 const failed = () => toast({ title: 'That did not save. Please try again.', variant: 'destructive' });
 
 /** The quest log's choices and the open tasks, with the ways to change them. */
-export function useQuestLog(pinFree: () => Promise<boolean>, chores: Chore[]) {
+export function useQuestLog(pinFree: () => Promise<boolean>, chores: Chore[], onChoresChanged?: () => void | Promise<void>) {
   const { requireAuth } = useAuth();
   const { data, setData, refresh, error } = useFetch<QuestLogData>({
     url: '/api/quest-log', initialData: EMPTY, transform, refreshInterval: REFRESH_MS, label: 'quest log',
   });
   const { tasks, toggleTask, refresh: refreshTasks, error: tasksError, loading } = useTasks({ limit: TASK_LIMIT });
+
+  // The Tasks page may have just changed one, and its copy is not this one.
+  useEffect(() => { void refreshTasks(); }, [refreshTasks]);
 
   // A chore ticked or approved here reloads the chores, so ask what it taught.
   const seenChores = useRef(chores);
@@ -64,7 +67,7 @@ export function useQuestLog(pinFree: () => Promise<boolean>, chores: Chore[]) {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(next),
       });
       if (res.ok) {
-        // The skill a chore gave moves with it, which is not somebody learning.
+        // The skill a quest gave moves with it, which is not somebody learning.
         if (next.op === 'profession') { seenSkills.current = null; void refresh(); }
         return true;
       }
@@ -76,6 +79,24 @@ export function useQuestLog(pinFree: () => Promise<boolean>, chores: Chore[]) {
     void refresh();
     return false;
   }, [requireAuth, setData, refresh]);
+
+  /** Give a task or chore to someone, or to nobody. The server says who may. */
+  const assign = useCallback(async (ref: string, memberId: string | null): Promise<void> => {
+    if (!(await requireAuth("Who's handing out this quest?"))) return;
+    try {
+      const res = await fetch('/api/quest-log', {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'assign', ref, memberId }),
+      });
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { error?: unknown } | null;
+        toast({ title: typeof body?.error === 'string' ? body.error : 'That did not save. Please try again.', variant: 'destructive' });
+      }
+    } catch {
+      failed();
+    }
+    // Also after a refusal: someone else may have taken it first.
+    await (ref.startsWith('task:') ? refreshTasks() : onChoresChanged?.());
+  }, [requireAuth, refreshTasks, onChoresChanged]);
 
   /** Tick a task, asking who it is unless the household turned that off (#835). */
   const completeTask = useCallback(async (id: string): Promise<boolean> => {
@@ -90,14 +111,15 @@ export function useQuestLog(pinFree: () => Promise<boolean>, chores: Chore[]) {
       title: 'Quest complete!',
       action: createElement(ToastAction, {
         altText: 'Undo',
-        onClick: () => { toggleTask(id, false).then(refreshTasks, failed); },
+        onClick: () => { toggleTask(id, false).then(() => { void refreshTasks(); void refresh(); }, failed); },
       }, 'Undo') as unknown as ToastActionElement,
     });
-    // A repeating quest has a new one waiting.
+    // A repeating quest has a new one waiting, and a skill may have gone up.
     void refreshTasks();
+    void refresh();
     return true;
-  }, [pinFree, requireAuth, toggleTask, refreshTasks]);
+  }, [pinFree, requireAuth, toggleTask, refreshTasks, refresh]);
 
   const party = useMemo(() => buildParty(data.party, data.state), [data]);
-  return { state: data.state, skills: data.skills, party, tasks, loading, error: error ?? tasksError, change, completeTask };
+  return { state: data.state, skills: data.skills, party, tasks, loading, error: error ?? tasksError, change, assign, completeTask };
 }

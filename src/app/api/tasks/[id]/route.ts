@@ -306,6 +306,8 @@ export async function PATCH(
         updateData.completedAt = new Date();
         if (body.completedBy) {
           updateData.completedBy = body.completedBy;
+        } else if (!auth.wall && !existingTask.completed) {
+          updateData.completedBy = auth.userId; // CUSTOM: quest log professions
         }
       } else {
         // Clear completion data when marking incomplete
