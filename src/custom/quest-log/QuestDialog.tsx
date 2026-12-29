@@ -7,9 +7,10 @@ import { cn } from '@/lib/utils';
 import { DIFFICULTY_LABEL, dueText, questLevel, type Quest } from './quests';
 import { DIFFICULTIES, type Difficulty } from './state';
 import { DIFFICULTY_FILL } from './look';
+import { PROFESSION_LABEL, PROFESSIONS, skillGain, type Profession } from './professions';
 
 /** One quest: what it asks, how hard it is, whether it is on the home screen, and handing it in. */
-export function QuestDialog({ quest, characterLevel, today, onClose, onComplete, onCompleteObjective, onDifficulty, onTrack }: {
+export function QuestDialog({ quest, characterLevel, today, onClose, onComplete, onCompleteObjective, onDifficulty, onProfession, onTrack }: {
   quest: Quest;
   characterLevel: number;
   today: string;
@@ -17,12 +18,14 @@ export function QuestDialog({ quest, characterLevel, today, onClose, onComplete,
   onComplete: () => void;
   onCompleteObjective: (taskId: string) => void;
   onDifficulty: (difficulty: Difficulty | null) => void;
+  onProfession: (profession: Profession) => void;
   onTrack: (tracked: boolean) => void;
 }) {
   const facts = [
     quest.assignedTo ? `For ${quest.assignedTo.name}` : 'For anyone in the party',
     dueText(quest.dueDate, today)?.text,
     quest.points > 0 ? `Reward: ${quest.points} points` : null,
+    quest.profession ? `+${skillGain(quest.points)} ${PROFESSION_LABEL[quest.profession]}` : null,
   ].filter(Boolean);
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
@@ -67,6 +70,25 @@ export function QuestDialog({ quest, characterLevel, today, onClose, onComplete,
             </button>
           )}
         </div>
+
+        {quest.profession && (
+          <div role="group" aria-label="Profession">
+            <h4 className="mb-1 font-bold">Trains</h4>
+            <div className="flex flex-wrap gap-1">
+              {PROFESSIONS.map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  aria-pressed={quest.profession === p}
+                  onClick={() => onProfession(p)}
+                  className="min-h-[44px] rounded-sm border border-border px-3 text-sm aria-pressed:border-foreground aria-pressed:bg-accent aria-pressed:text-accent-foreground"
+                >
+                  {PROFESSION_LABEL[p]}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         <label className="flex min-h-[44px] items-center justify-between gap-3 font-bold">
           On the home screen

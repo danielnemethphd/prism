@@ -24,12 +24,12 @@ const patch = (body: unknown) => PATCH(new NextRequest('http://localhost/api/que
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockSave.mockResolvedValue({ untracked: [], difficulty: {}, characters: {} });
+  mockSave.mockResolvedValue({ untracked: [], difficulty: {}, characters: {}, professions: {} });
 });
 
 it('tells a locked wall nothing', async () => {
   mockGetDisplayAuth.mockResolvedValue(null);
-  expect(await (await GET()).json()).toEqual({ state: { untracked: [], difficulty: {}, characters: {} }, party: [] });
+  expect(await (await GET()).json()).toEqual({ state: { untracked: [], difficulty: {}, characters: {}, professions: {} }, party: [], skills: {} });
   expect(mockLoad).not.toHaveBeenCalled();
 });
 
