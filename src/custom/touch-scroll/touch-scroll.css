@@ -27,5 +27,10 @@
         background-clip: padding-box;
       }
     }
+
+    /* The Quest Log's own bronze, since the theme's grey disappears on its dark panels. */
+    [data-quest-log] .flex-1.overflow-y-auto::-webkit-scrollbar-thumb {
+      background-color: #8a6d3b;
+    }
   }
 }
