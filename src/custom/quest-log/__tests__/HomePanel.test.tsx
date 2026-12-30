@@ -24,6 +24,7 @@ const now = new Date('2026-12-30T02:05:00Z');
 const day = (d: number, high: number) => ({ date: new Date(Date.UTC(2026, 11, d)), dayName: 'Mon', high, low: 20, condition: 'sunny' as const });
 
 beforeEach(() => {
+  jest.clearAllMocks();
   mockPhotos.mockReturnValue({ photos: [], loading: false });
   mockWeather.mockReturnValue({ data: null, loading: false });
 });
