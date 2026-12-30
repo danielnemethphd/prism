@@ -19,19 +19,22 @@ export function QuestDialog({ quest, party, characterLevel, today, onClose, onAs
   characterLevel: number;
   today: string;
   onClose: () => void;
-  /** Give it to someone, or to nobody. */
-  onAssign: (memberId: string | null) => void;
+  /** Give it to these people, or to nobody. */
+  onAssign: (people: string[]) => Promise<void>;
   onComplete: () => void;
   onCompleteObjective: (taskId: string) => void;
   onDifficulty: (difficulty: Difficulty | null) => void;
   onTrains: (trains: Training) => void;
   onTrack: (tracked: boolean) => void;
 }) {
+  const names = quest.people.map((id) => party.find((p) => p.id === id)?.name).filter(Boolean);
+  // One decimal at most: 1.5, or 1.7 for a third of five.
+  const each = Math.round((quest.skill / Math.max(1, quest.people.length)) * 10) / 10;
   const facts = [
-    quest.assignedTo ? `For ${quest.assignedTo.name}` : 'For anyone in the party',
+    quest.assignedTo ? `For ${names.join(' and ') || quest.assignedTo.name}` : 'For anyone in the party',
     dueText(quest.dueDate, today)?.text,
     quest.points > 0 ? `Reward: ${quest.points} points` : null,
-    quest.trains && quest.trains !== 'none' ? `+${quest.skill} ${PROFESSION_LABEL[quest.trains]}` : null,
+    quest.trains && quest.trains !== 'none' ? `+${each} ${PROFESSION_LABEL[quest.trains]}${quest.people.length > 1 ? ' each' : ''}` : null,
   ].filter(Boolean);
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
@@ -54,7 +57,7 @@ export function QuestDialog({ quest, party, characterLevel, today, onClose, onAs
           </div>
         )}
 
-        <OwnerPicker party={party} ownerId={quest.assignedTo?.id} onPick={onAssign} />
+        <OwnerPicker party={party} people={quest.people} onPick={onAssign} />
 
         <div role="group" aria-label="Difficulty">
           <h4 className="mb-1 font-bold">Difficulty</h4>

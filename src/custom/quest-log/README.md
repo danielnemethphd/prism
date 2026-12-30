@@ -20,7 +20,13 @@ a game, and none should be added, because this fork is public.
   change their own; a parent can change anyone's.
 - **Whose quest:** tap a quest to hand it to someone or put it back to Anyone.
   A parent can give any quest to anyone. A child can take one that is nobody's.
-  It is the task's or chore's own assignee, so a repeating one stays theirs.
+  The task's or chore's own assignee holds it, so a repeating one stays theirs.
+- **Together:** a parent can pick two or more people, there or under Shared with
+  in the task and chore forms. The quest shows under each of them, and they
+  split its skill evenly; halves add up. Prism itself knows one owner, so its
+  own pages show only the first, and a chore's points go to whoever ticks it.
+  Ticks from before it was shared are not split. Giving it to someone else in
+  Prism ends the sharing.
 - **Professions:** a finished task or chore raises one skill, once a parent has
   approved it if it needs that. A chore counts for whoever did it. A task counts
   for whose it is, or for whoever ticked it if it is nobody's (nobody, if the

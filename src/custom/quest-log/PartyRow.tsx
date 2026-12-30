@@ -16,7 +16,7 @@ export function PartyRow({ party, quests, today, onPick }: {
   return (
     <ul className="flex flex-wrap items-end justify-center gap-x-6 gap-y-2" aria-label="Party">
       {party.map((p) => {
-        const due = quests.some((q) => q.tracked && !q.waiting && q.assignedTo?.id === p.id && !!q.dueDate && q.dueDate <= today);
+        const due = quests.some((q) => q.tracked && !q.waiting && q.people.includes(p.id) && !!q.dueDate && q.dueDate <= today);
         return (
           <li key={p.id}>
             <button type="button" onClick={() => onPick(p)} aria-label={`${p.name}, level ${p.character.level} ${p.character.class}${due ? ', has a quest due' : ''}`} className="flex flex-col items-center">

@@ -50,7 +50,14 @@ describe('levels', () => {
 
 it('groups quests in family order with shared ones last', () => {
   const quests = buildQuests([task({ id: '1' }), task({ id: '2', assignedTo: alex }), task({ id: '3', assignedTo: emma })], [], EMPTY_STATE);
-  expect(groupQuests(quests, ['emma', 'alex']).map((s) => s.assignee?.name ?? 'party')).toEqual(['Emma', 'Alex', 'party']);
+  expect(groupQuests(quests, [emma, alex]).map((s) => s.assignee?.name ?? 'party')).toEqual(['Emma', 'Alex', 'party']);
+});
+
+it('lists a shared quest under each of its people', () => {
+  const state = { ...EMPTY_STATE, shares: { 'task:1': [{ people: ['alex', 'emma'], from: '2026-12-01T00:00:00.000Z' }] } };
+  const quests = buildQuests([task({ id: '1', assignedTo: alex })], [], state);
+  expect(quests[0]?.people).toEqual(['alex', 'emma']);
+  expect(groupQuests(quests, [emma, alex]).map((s) => [s.assignee?.name, s.quests.length])).toEqual([['Emma', 1], ['Alex', 1]]);
 });
 
 describe('timed quests', () => {

@@ -2,7 +2,7 @@
 
 import { toast } from '@/components/ui/use-toast';
 import type { Chore } from '@/types';
-import { saveProfession, type Training } from '@/custom/quest-log/ProfessionField'; // CUSTOM: quest log professions
+import { saveQuestPicks, type QuestPicks } from '@/custom/quest-log/QuestFields'; // CUSTOM: quest log professions and sharing
 
 interface ChoreFormData {
   title: string;
@@ -20,7 +20,7 @@ interface ChoreFormData {
   timesPerDay?: number;
   kind?: 'chore' | 'reminder';
   pet?: { id: string } | null;
-  profession?: Training; // CUSTOM: quest log professions
+  quest?: QuestPicks; // CUSTOM: quest log professions and sharing
 }
 
 interface UseChoreModalsProps {
@@ -62,7 +62,7 @@ export function useChoreModals({
         const data = await response.json().catch(() => ({}));
         throw new Error(data.error || 'Failed to create chore');
       }
-      if (chore.profession) await saveProfession('chore', (await response.json()).id, chore.profession); // CUSTOM: quest log professions
+      if (chore.quest) await saveQuestPicks('chore', (await response.json()).id, chore.quest); // CUSTOM: quest log professions and sharing
       refreshChores();
       setShowAddModal(false);
     } catch (err) {

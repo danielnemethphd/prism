@@ -6,6 +6,7 @@ import { parseEventId } from '@/lib/utils/occurrenceId';
 import { eventStartDisplayDate, isCalendarEventPast } from '@/lib/utils/timeFormat';
 import { addDaysToKey, calendarDaysBetween } from '@/lib/utils/zonedDate';
 import { choreProfession, skillGain, taskProfession, taskSkillGain, type Training } from './professions';
+import { questPeople } from './shares';
 import { MAX_LEVEL, MIN_LEVEL, type Character, type Difficulty, type QuestState } from './state';
 
 /** How far a quest's level sits from its character's: what makes it that colour. */
@@ -28,6 +29,8 @@ export type Quest = {
   dueDate?: string;
   dueTime?: string;
   assignedTo?: Assignee;
+  /** Everyone whose quest it is, by id, its owner first. */
+  people: string[];
   difficulty: Difficulty;
   /** The difficulty was picked by hand rather than worked out. */
   picked: boolean;
@@ -84,7 +87,7 @@ export function buildQuests(tasks: Task[], chores: Chore[], state: QuestState): 
     const ref = `task:${t.id}`;
     return {
       ref, kind: 'task', id: t.id, title: t.title, description: t.description,
-      dueDate: t.dueDate, dueTime: t.dueTime, assignedTo: t.assignedTo,
+      dueDate: t.dueDate, dueTime: t.dueTime, assignedTo: t.assignedTo, people: questPeople(state, ref, t.assignedTo?.id),
       difficulty: state.difficulty[ref] ?? taskDifficulty(t.priority),
       picked: ref in state.difficulty, waiting: false, points: 0, tracked: !untracked.has(ref),
       trains: t.parentId ? undefined : taskProfession(t, state.professions[ref]), skill: taskSkillGain(t.priority),
@@ -95,7 +98,7 @@ export function buildQuests(tasks: Task[], chores: Chore[], state: QuestState): 
     const ref = `chore:${c.id}`;
     return {
       ref, kind: 'chore', id: c.id, title: c.title, description: c.description,
-      dueDate: c.nextDue, dueTime: c.nextDueTime ?? undefined, assignedTo: c.assignedTo,
+      dueDate: c.nextDue, dueTime: c.nextDueTime ?? undefined, assignedTo: c.assignedTo, people: questPeople(state, ref, c.assignedTo?.id),
       difficulty: state.difficulty[ref] ?? choreDifficulty(c.pointValue),
       picked: ref in state.difficulty, waiting: !!c.pendingApproval, points: c.pointValue, tracked: !untracked.has(ref),
       trains: c.kind === 'reminder' ? undefined : choreProfession(c, state.professions[ref]), skill: skillGain(c.pointValue),
@@ -112,19 +115,22 @@ function byDue(a: Quest, b: Quest): number {
 
 export type QuestSection = { key: string; assignee: Assignee | null; quests: Quest[] };
 
-/** One section for each person with a quest, in family order, then the shared ones. */
-export function groupQuests(quests: Quest[], memberIds: string[]): QuestSection[] {
+/** One section for each person with a quest, in family order, then nobody's. One done together is in each of theirs. */
+export function groupQuests(quests: Quest[], members: Assignee[]): QuestSection[] {
   const sections = new Map<string, QuestSection>();
   for (const quest of quests) {
-    const key = quest.assignedTo?.id ?? '';
-    const section = sections.get(key) ?? { key, assignee: quest.assignedTo ?? null, quests: [] };
-    section.quests.push(quest);
-    sections.set(key, section);
+    const others = members.filter((m) => m.id !== quest.assignedTo?.id && quest.people.includes(m.id));
+    for (const assignee of [quest.assignedTo ?? null, ...others]) {
+      const key = assignee?.id ?? '';
+      const section = sections.get(key) ?? { key, assignee, quests: [] };
+      section.quests.push(quest);
+      sections.set(key, section);
+    }
   }
   const place = (s: QuestSection) => {
     if (!s.assignee) return Number.MAX_SAFE_INTEGER;
-    const i = memberIds.indexOf(s.key);
-    return i < 0 ? memberIds.length : i;
+    const i = members.findIndex((m) => m.id === s.key);
+    return i < 0 ? members.length : i;
   };
   return [...sections.values()].sort((a, b) => place(a) - place(b));
 }

@@ -25,12 +25,12 @@ const patch = (body: unknown) => PATCH(new NextRequest('http://localhost/api/que
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockSave.mockResolvedValue({ untracked: [], difficulty: {}, characters: {}, professions: {} });
+  mockSave.mockResolvedValue({ untracked: [], difficulty: {}, characters: {}, professions: {}, shares: {} });
 });
 
 it('tells a locked wall nothing', async () => {
   mockGetDisplayAuth.mockResolvedValue(null);
-  expect(await (await GET()).json()).toEqual({ state: { untracked: [], difficulty: {}, characters: {}, professions: {} }, party: [], skills: {} });
+  expect(await (await GET()).json()).toEqual({ state: { untracked: [], difficulty: {}, characters: {}, professions: {}, shares: {} }, party: [], skills: {} });
   expect(mockLoad).not.toHaveBeenCalled();
 });
 
@@ -59,7 +59,7 @@ it('refuses a change it does not know', async () => {
 it('hands an assignment on with who asked, and passes back why not', async () => {
   const auth = { userId: EMMA, role: 'child' };
   mockRequireAuth.mockResolvedValue(auth);
-  const assignment = { op: 'assign', ref: 'chore:a', memberId: EMMA };
+  const assignment = { op: 'assign', ref: 'chore:a', memberIds: [EMMA] };
   mockAssign.mockResolvedValueOnce(null).mockResolvedValueOnce({ error: 'Somebody already has that quest', status: 409 });
   expect((await patch(assignment)).status).toBe(200);
   expect(mockAssign).toHaveBeenCalledWith(assignment, auth);

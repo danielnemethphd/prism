@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util';
-import { and, eq, isNotNull, isNull, ne, or } from 'drizzle-orm';
+import { and, eq, isNotNull, inArray, isNull, ne, or } from 'drizzle-orm';
 import { db } from '@/lib/db/client';
 import { choreCompletions, chores, settings, tasks, users } from '@/lib/db/schema';
 import { memberOrder } from '@/lib/db/memberOrder';
@@ -8,7 +8,8 @@ import { logActivity } from '@/lib/services/auditLog';
 import type { AuthResult } from '@/lib/api/withAuth';
 import { applyChange, inheritRepeats, parseState, QUEST_LOG_SETTING, type Assignment, type QuestChange, type QuestState } from './state';
 import type { PartyMember } from './party';
-import { choreProfession, parseLedger, skillGain, taskProfession, taskSkillGain, totalSkills, updateLedger, type Skills } from './professions';
+import { creditedAt, endStaleShares, questPeople, setShare, sharedRefs } from './shares';
+import { choreProfession, parseLedger, skillGain, taskProfession, taskSkillGain, totalSkills, updateLedger, type Completion, type Skills } from './professions';
 
 const SKILLS_SETTING = 'questLogSkills';
 
@@ -37,6 +38,21 @@ async function updateState(change: (state: QuestState) => QuestState): Promise<Q
   });
 }
 
+/** An equal part of a quest's skill for each of `people`. */
+function split(people: string[], id: string, skill: number): Completion[] {
+  return people.map((memberId) => ({ memberId, id, skill: skill / people.length }));
+}
+
+/** Who owns each of `refs` in Prism now. One that is deleted is absent. */
+async function currentOwners(refs: string[]): Promise<Map<string, string | null>> {
+  const ids = (kind: string) => refs.filter((r) => r.startsWith(`${kind}:`)).map((r) => r.slice(kind.length + 1));
+  const [ofTasks, ofChores] = await Promise.all([
+    db.select({ id: tasks.id, owner: tasks.assignedTo }).from(tasks).where(inArray(tasks.id, ids('task'))),
+    db.select({ id: chores.id, owner: chores.assignedTo }).from(chores).where(inArray(chores.id, ids('chore'))),
+  ]);
+  return new Map([...ofTasks.map((t) => [`task:${t.id}`, t.owner] as const), ...ofChores.map((c) => [`chore:${c.id}`, c.owner] as const)]);
+}
+
 /**
  * Everyone's skills from the chores that count, approved ones, as for points,
  * and from finished tasks: for whose it was, or whoever ticked it if nobody's.
@@ -50,7 +66,7 @@ async function loadSkills(memberIds: string[], state: QuestState): Promise<Skill
       row: saved,
       livingChores: await tx.select({ id: chores.id, category: chores.category, title: chores.title }).from(chores).where(ne(chores.kind, 'reminder')),
       choresDone: await tx
-        .select({ memberId: choreCompletions.completedBy, id: choreCompletions.choreId, points: choreCompletions.pointsAwarded })
+        .select({ memberId: choreCompletions.completedBy, id: choreCompletions.choreId, points: choreCompletions.pointsAwarded, at: choreCompletions.completedAt })
         .from(choreCompletions)
         .where(or(isNotNull(choreCompletions.approvedBy), isNotNull(choreCompletions.approvedAt))),
       // Not subtasks: they are steps of a quest, not quests.
@@ -71,10 +87,10 @@ async function loadSkills(memberIds: string[], state: QuestState): Promise<Skill
       ...livingTasks.map((t) => ({ id: t.id, trains: taskProfession(t, state.professions[`task:${t.id}`]) })),
     ],
     completions: [
-      ...choresDone.map(({ memberId, id, points }) => ({ memberId, id, skill: skillGain(points ?? 0) })),
+      ...choresDone.flatMap(({ memberId, id, points, at }) => split(creditedAt(state, `chore:${id}`, memberId, at), id, skillGain(points ?? 0))),
       ...livingTasks.flatMap((t) => {
-        const memberId = t.assignedTo ?? t.completedBy;
-        return t.completed && memberId ? [{ memberId, id: t.id, skill: taskSkillGain(t.priority) }] : [];
+        const people = t.assignedTo ? questPeople(state, `task:${t.id}`, t.assignedTo) : t.completedBy ? [t.completedBy] : [];
+        return t.completed ? split(people, t.id, taskSkillGain(t.priority)) : [];
       }),
     ],
   });
@@ -96,6 +112,13 @@ export async function loadQuestLog(): Promise<{ state: QuestState; party: PartyM
   let state = parseState(row?.value);
   // Saved, not only worked out: the next repeat looks for this one's choices.
   if (inheritRepeats(state, repeats) !== state) state = await updateState((s) => inheritRepeats(s, repeats));
+  if (sharedRefs(state).length > 0) {
+    // Read after the state: an owner older than a share would seem to end it.
+    const judged = state;
+    const owners = await currentOwners(sharedRefs(judged));
+    const now = new Date();
+    if (endStaleShares(judged, judged, owners, now) !== judged) state = await updateState((s) => endStaleShares(s, judged, owners, now));
+  }
   const family = party.filter((m) => m.role !== 'guest');
   return { state, party: family, skills: await loadSkills(family.map((m) => m.id), state) };
 }
@@ -105,26 +128,30 @@ export async function saveQuestChange(change: QuestChange): Promise<QuestState> 
 }
 
 /**
- * Give a task or chore to someone, or to nobody. A parent may give any to
+ * Give a task or chore to these people, or to nobody. A parent may give any to
  * anyone; anybody else may only take one that is nobody's, for themselves.
  * Returns why not, or null when done.
  */
-export async function assignQuest({ ref, memberId }: Assignment, auth: AuthResult): Promise<{ error: string; status: number } | null> {
+export async function assignQuest({ ref, memberIds }: Assignment, auth: AuthResult): Promise<{ error: string; status: number } | null> {
   const parent = auth.role === 'parent';
-  if (!parent && memberId !== auth.userId) return { error: 'Only a parent can hand out quests. You can take one that is nobody’s.', status: 403 };
-  if (memberId) {
-    const [member] = await db.select({ role: users.role }).from(users).where(eq(users.id, memberId));
-    if (!member || member.role === 'guest') return { error: 'That person is not in the family', status: 400 };
+  const people = [...new Set(memberIds)];
+  if (!parent && (people.length !== 1 || people[0] !== auth.userId)) {
+    return { error: 'Only a parent can hand out or share quests. You can take one that is nobody’s.', status: 403 };
+  }
+  if (people.length > 0) {
+    const members = await db.select({ id: users.id }).from(users).where(and(inArray(users.id, people), ne(users.role, 'guest')));
+    if (members.length !== people.length) return { error: 'That person is not in the family', status: 400 };
   }
   const kind = ref.startsWith('task:') ? 'task' : 'chore';
   const id = ref.slice(kind.length + 1);
   const table = kind === 'task' ? tasks : chores;
   // In the update itself, so two people reaching for it cannot both have it.
-  const [saved] = await db.update(table).set({ assignedTo: memberId, updatedAt: new Date() })
+  const [saved] = await db.update(table).set({ assignedTo: people[0] ?? null, updatedAt: new Date() })
     .where(parent ? eq(table.id, id) : and(eq(table.id, id), isNull(table.assignedTo)))
     .returning({ title: table.title });
   if (!saved) return parent ? { error: 'That quest is gone', status: 404 } : { error: 'Somebody already has that quest', status: 409 };
+  await updateState((s) => setShare(s, ref, people, new Date()));
   await invalidateEntity(kind === 'task' ? 'tasks' : 'chores');
-  logActivity({ userId: auth.userId, action: 'update', entityType: kind, entityId: id, summary: `${memberId ? 'Assigned' : 'Unassigned'} ${kind}: ${saved.title}` });
+  logActivity({ userId: auth.userId, action: 'update', entityType: kind, entityId: id, summary: `${people.length > 0 ? 'Assigned' : 'Unassigned'} ${kind}: ${saved.title}` });
   return null;
 }

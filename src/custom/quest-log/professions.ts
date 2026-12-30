@@ -85,7 +85,8 @@ export function taskSkillGain(priority: Task['priority'] | null | undefined): nu
  */
 export const ledgerSchema = z.record(z.string(), z.record(z.string(), z.object({
   profession: z.enum(PROFESSIONS),
-  skill: z.number().int().min(0),
+  /** A share of it, for a quest done together. */
+  skill: z.number().min(0),
 })));
 export type SkillLedger = z.infer<typeof ledgerSchema>;
 
@@ -128,8 +129,11 @@ export function totalSkills(ledger: SkillLedger): Skills {
   return Object.fromEntries(Object.entries(ledger).map(([memberId, earned]) => {
     const totals: Partial<Record<Profession, number>> = {};
     for (const { profession, skill } of Object.values(earned)) {
-      totals[profession] = Math.min(MAX_SKILL, (totals[profession] ?? 0) + skill);
+      totals[profession] = (totals[profession] ?? 0) + skill;
     }
+    // Shares add up before they are rounded: two halves are a whole. The bit
+    // added is for three thirds, which come to a hair under one.
+    for (const p of PROFESSIONS) if (totals[p] !== undefined) totals[p] = Math.min(MAX_SKILL, Math.floor(totals[p] + 1e-6));
     return [memberId, totals];
   }));
 }
