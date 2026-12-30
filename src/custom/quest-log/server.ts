@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util';
-import { and, eq, isNotNull, inArray, isNull, ne, or } from 'drizzle-orm';
+import { and, desc, eq, gte, isNotNull, inArray, isNull, ne, or } from 'drizzle-orm';
 import { db } from '@/lib/db/client';
 import { choreCompletions, chores, settings, tasks, users } from '@/lib/db/schema';
 import { memberOrder } from '@/lib/db/memberOrder';
@@ -8,6 +8,7 @@ import { logActivity } from '@/lib/services/auditLog';
 import type { AuthResult } from '@/lib/api/withAuth';
 import { applyChange, inheritRepeats, parseState, QUEST_LOG_SETTING, type Assignment, type QuestChange, type QuestState } from './state';
 import type { PartyMember } from './party';
+import { FINISHED_MS, type FinishedQuest } from './markers';
 import { creditedAt, endStaleShares, questPeople, setShare, sharedRefs } from './shares';
 import { choreProfession, parseLedger, skillGain, taskProfession, taskSkillGain, totalSkills, updateLedger, type Completion, type Skills } from './professions';
 
@@ -103,11 +104,21 @@ async function loadSkills(memberIds: string[], state: QuestState): Promise<Skill
   return totalSkills(after);
 }
 
-export async function loadQuestLog(): Promise<{ state: QuestState; party: PartyMember[]; skills: Skills }> {
-  const [[row], repeats, party] = await Promise.all([
+/** Tasks ticked in the last day, newest first. Chores say it themselves. */
+async function finishedTasks(): Promise<FinishedQuest[]> {
+  const rows = await db.select({ id: tasks.id, title: tasks.title }).from(tasks)
+    .where(and(eq(tasks.completed, true), isNull(tasks.parentId), gte(tasks.completedAt, new Date(Date.now() - FINISHED_MS))))
+    .orderBy(desc(tasks.completedAt))
+    .limit(50);
+  return rows.map((t) => ({ ref: `task:${t.id}`, title: t.title }));
+}
+
+export async function loadQuestLog(): Promise<{ state: QuestState; party: PartyMember[]; skills: Skills; finished: FinishedQuest[] }> {
+  const [[row], repeats, party, finished] = await Promise.all([
     db.select().from(settings).where(eq(settings.key, QUEST_LOG_SETTING)),
     openRepeats(),
     db.select({ id: users.id, name: users.name, role: users.role, color: users.color }).from(users).orderBy(...memberOrder),
+    finishedTasks(),
   ]);
   let state = parseState(row?.value);
   // Saved, not only worked out: the next repeat looks for this one's choices.
@@ -120,7 +131,7 @@ export async function loadQuestLog(): Promise<{ state: QuestState; party: PartyM
     if (endStaleShares(judged, judged, owners, now) !== judged) state = await updateState((s) => endStaleShares(s, judged, owners, now));
   }
   const family = party.filter((m) => m.role !== 'guest');
-  return { state, party: family, skills: await loadSkills(family.map((m) => m.id), state) };
+  return { state, party: family, skills: await loadSkills(family.map((m) => m.id), state), finished };
 }
 
 export async function saveQuestChange(change: QuestChange): Promise<QuestState> {

@@ -9,9 +9,12 @@ import { setCellDrift } from '@/components/layout/grid/CssGridDisplay';
 import { useNow } from '@/lib/hooks/useNow';
 import { formatDisplayTime } from '@/lib/utils/timeFormat';
 import { cn } from '@/lib/utils';
+import { toast } from '@/components/ui/use-toast';
 import type { ThemedHomeProps } from '@/custom/themes/types';
 import { CharacterDialog } from './CharacterDialog';
 import { FRAME, HEADER_BAR, LEATHER, PARCHMENT, STONE_BUTTON } from './look';
+import { MapMarkers } from './MapMarkers';
+import { questMarkers } from './markers';
 import { ParchmentMap } from './ParchmentMap';
 import { PartyRow } from './PartyRow';
 import { QuestDialog } from './QuestDialog';
@@ -51,6 +54,7 @@ export function QuestLogHome({ events, eventsLoading, chores, onCompleteChore, o
 
   const quests = useMemo(() => buildQuests(tasks, chores, state), [tasks, chores, state]);
   const timed = useMemo(() => upcomingQuests(events, state, { now, today, days, timeZone }), [events, state, now, today, days, timeZone]);
+  const markers = questMarkers(quests, chores, log.finished, state, { now, today });
   const sharedLevel = partyLevel(party.map((p) => p.character));
 
   const track = (ref: string, tracked: boolean) => { void change({ op: 'track', ref, tracked }); };
@@ -78,6 +82,10 @@ export function QuestLogHome({ events, eventsLoading, chores, onCompleteChore, o
               ))}
             </div>
             <div className="relative min-h-0 flex-1 overflow-y-auto p-4">
+              <MapMarkers
+                markers={markers}
+                onPick={(m) => { if (quests.some((q) => q.ref === m.ref)) setOpenRef(m.ref); else toast({ title: `Quest complete: ${m.title}` }); }}
+              />
               {!(eventsLoading && events.length === 0) && (
                 <TimedQuests quests={timed} party={party} today={today} now={now} choosing={choosing} onOpen={onOpenEvent} onTrack={track} />
               )}

@@ -7,6 +7,10 @@ a game, and none should be added, because this fork is public.
 
 - **Timed quests:** calendar events on the map, each with a countdown. An event
   shows a person's face when its colour is that person's colour.
+- **Markers:** a "!" on the map for each quest on the home screen still to do, and
+  a "?" for each one done in the last day or waiting for a parent. Each has a
+  random place that it keeps, clear of the cards and the town names (`markers.ts`).
+  When the map is too full, some are left out. Tap one to open its quest.
 - **Quests:** open tasks and the chores that are due, grouped by person. Subtasks
   are objectives. Tap a quest to complete it or change it.
 - **Difficulty:** trivial (grey), easy (green), normal (yellow), hard (orange),

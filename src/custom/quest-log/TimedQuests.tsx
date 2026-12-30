@@ -30,7 +30,7 @@ function TimedQuestCard({ quest, owner, today, now, choosing, onOpen, onTrack }:
   const timer = eventTimer(quest, now, today);
   const time = event.allDay ? null : formatDisplayTime(event.startTime, timeFormat, {}, displayTimezone);
   return (
-    <li className={cn('flex items-center rounded-sm border border-[#8a6430] bg-[#f3e4bd]/85 shadow-sm', choosing && !quest.tracked && 'opacity-60')} data-quest={quest.ref}>
+    <li className={cn('relative flex items-center rounded-sm border border-[#8a6430] bg-[#f3e4bd]/85 shadow-sm', choosing && !quest.tracked && 'opacity-60')} data-quest={quest.ref}>
       <button type="button" onClick={onOpen} className="flex min-h-[56px] min-w-0 flex-1 items-center gap-3 px-3 py-2 text-left">
         {owner
           ? <Sprite character={owner.character} face className="h-9 w-10 shrink-0" />
@@ -76,7 +76,7 @@ export function TimedQuests({ quests, party, today, now, choosing, onOpen, onTra
     <div className="flex flex-col gap-4">
       {days.map((day) => (
         <section key={day}>
-          <h3 className="mb-2 border-b-2 border-[#8a6430]/60 text-xl font-bold text-[#4a1f0c]">{dayLabel(day, today)}</h3>
+          <h3 className="relative mb-2 border-b-2 border-[#8a6430]/60 text-xl font-bold text-[#4a1f0c]">{dayLabel(day, today)}</h3>
           <ul className="grid gap-2 xl:grid-cols-2">
             {shown.filter((q) => q.day === day).map((q) => (
               <TimedQuestCard
