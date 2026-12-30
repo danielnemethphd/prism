@@ -32,6 +32,10 @@ import { RecipeFormModal } from './RecipeFormModal';
 import { ImportUrlModal } from './ImportUrlModal';
 import { ImportPaprikaModal } from './ImportPaprikaModal';
 import { ImportTextModal } from './ImportTextModal';
+import { BulkImportRecipesModal } from '@/custom/recipes/BulkImportRecipesModal'; // CUSTOM: recipe bank import
+import { Files } from 'lucide-react'; // CUSTOM: recipe bank import
+import { RecipeVersions } from '@/custom/recipes/RecipeVersions'; // CUSTOM: recipe versions
+import { versionCopy } from '@/custom/recipes/versions'; // CUSTOM: recipe versions
 import { RecipeSyncModal } from '@/components/sync/RecipeSyncModal';
 import type { ParsedRecipeText } from '@/lib/utils/recipeTextParser';
 import { latestRecord } from '@/lib/utils/latestRecord';
@@ -50,6 +54,7 @@ export function RecipesView() {
   const [showImportUrlModal, setShowImportUrlModal] = useState(false);
   const [showImportPaprikaModal, setShowImportPaprikaModal] = useState(false);
   const [showImportTextModal, setShowImportTextModal] = useState(false);
+  const [showBulkImportModal, setShowBulkImportModal] = useState(false); // CUSTOM: recipe bank import
   const [showSyncTandoorModal, setShowSyncTandoorModal] = useState(false);
   const [textPrefill, setTextPrefill] = useState<ParsedRecipeText | null>(null);
   const [showEditModal, setShowEditModal] = useState(false);
@@ -145,6 +150,13 @@ export function RecipesView() {
                   <ClipboardPaste className="h-4 w-4 mr-2 text-muted-foreground" />
                   Paste recipe text
                 </DropdownMenuItem>
+                {/* CUSTOM: recipe bank import */}
+                <DropdownMenuItem onClick={async () => {
+                  if (await requireAuth('Import Recipes', 'Please log in to import recipes')) setShowBulkImportModal(true);
+                }}>
+                  <Files className="h-4 w-4 mr-2 text-muted-foreground" />
+                  Import recipe bank (text file)…
+                </DropdownMenuItem>
                 <DropdownMenuItem onClick={handleSyncTandoorWithAuth}>
                   <Soup className="h-4 w-4 mr-2 text-muted-foreground" />
                   Sync recipes (Tandoor / Mealie)…
@@ -236,6 +248,14 @@ export function RecipesView() {
           onAddToShoppingList={async (listId, ingredients) => {
             for (const ing of ingredients) await addShoppingItem(listId, { name: ing.text });
           }}
+          customSection={ /* CUSTOM: recipe versions */
+            <RecipeVersions recipe={selectedRecipe} recipes={recipes} onOpen={setSelectedRecipe}
+              onSaveVersion={async () => {
+                if (!await requireAuth('Save Recipe', 'Please log in to save a recipe')) return;
+                setSelectedRecipe(await createRecipe(versionCopy(selectedRecipe, recipes)));
+                setShowEditModal(true);
+              }} />
+          }
         />
       )}
 
@@ -282,6 +302,11 @@ export function RecipesView() {
 
       {showImportPaprikaModal && (
         <ImportPaprikaModal onClose={() => setShowImportPaprikaModal(false)} onImport={importFromPaprika} />
+      )}
+      {/* CUSTOM: recipe bank import */}
+      {showBulkImportModal && (
+        <BulkImportRecipesModal existingNames={recipes.map((r) => r.name)}
+          onClose={() => setShowBulkImportModal(false)} onImported={refresh} />
       )}
       {showSyncTandoorModal && (
         <RecipeSyncModal entity="recipes" onClose={() => setShowSyncTandoorModal(false)} onSynced={refresh} />

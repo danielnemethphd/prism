@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Camera, Loader2 } from 'lucide-react';
+import { BookOpen, Camera, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -10,11 +10,13 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { useAuth } from '@/components/providers';
 import { toast } from '@/components/ui/use-toast';
 import { PLAN_MEAL_TYPES, parseMealPlanText, type PlanDay, type PlannedMeal } from './parse';
+import { matchRecipe, type RecipeLike } from './shopping';
 
 /**
  * "Import meal plan" on the Meals page (custom, see src/custom/mealplan/README.md).
  * Paste the plan's text, or (with ANTHROPIC_API_KEY set) send a photo of it;
- * check what was read, then add the meals to the week on screen.
+ * check what was read, then add the meals to the week on screen. Meals named
+ * like a saved recipe are linked to it, so "Shop for this week" finds its ingredients.
  */
 
 type Row = PlannedMeal & { keep: boolean };
@@ -48,11 +50,12 @@ export type ImportMealPlanModalProps = {
   weekOf: string;
   weekLabel: string;
   dayOptions: readonly PlanDay[];
+  recipes: readonly RecipeLike[];
   onClose: () => void;
   onImported: () => void;
 }
 
-export function ImportMealPlanModal({ weekOf, weekLabel, dayOptions, onClose, onImported }: ImportMealPlanModalProps) {
+export function ImportMealPlanModal({ weekOf, weekLabel, dayOptions, recipes, onClose, onImported }: ImportMealPlanModalProps) {
   const { requireAuth } = useAuth();
   const [text, setText] = useState('');
   const [rows, setRows] = useState<Row[] | null>(null);
@@ -104,11 +107,13 @@ export function ImportMealPlanModal({ weekOf, weekLabel, dayOptions, onClose, on
     let added = 0;
     try {
       for (const meal of kept) {
+        const recipe = matchRecipe(meal.name, recipes);
         const res = await fetch('/api/meals', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             name: meal.name.trim(), weekOf, dayOfWeek: meal.dayOfWeek, mealType: meal.mealType, createdBy: user.id,
+            ...(recipe ? { recipeId: recipe.id } : {}),
           }),
         });
         if (!res.ok) {
@@ -168,7 +173,10 @@ export function ImportMealPlanModal({ weekOf, weekLabel, dayOptions, onClose, on
           </div>
         ) : (
           <div className="space-y-2 py-2">
-            <p className="text-sm text-muted-foreground">Check what was read. Untick anything you don&apos;t want.</p>
+            <p className="text-sm text-muted-foreground">
+              Check what was read. Untick anything you don&apos;t want. A book means the meal will be linked to that
+              saved recipe.
+            </p>
             {rows.map((row, i) => (
               <div key={i} className="flex items-center gap-2">
                 <input type="checkbox" className="h-5 w-5 shrink-0" checked={row.keep}
@@ -183,6 +191,9 @@ export function ImportMealPlanModal({ weekOf, weekLabel, dayOptions, onClose, on
                 </select>
                 <Input value={row.name} aria-label="Meal name" className="flex-1"
                   onChange={(e) => update(i, { name: e.target.value })} />
+                {matchRecipe(row.name, recipes) && (
+                  <BookOpen className="h-4 w-4 shrink-0 text-primary" aria-label="Linked to a saved recipe" />
+                )}
               </div>
             ))}
           </div>
