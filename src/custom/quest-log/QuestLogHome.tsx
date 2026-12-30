@@ -92,7 +92,7 @@ export function QuestLogHome({ events, eventsLoading, chores, onCompleteChore, o
                   <button key={r.days} type="button" aria-pressed={days === r.days} onClick={() => setDays(r.days)} className={STONE_BUTTON}>{r.label}</button>
                 ))}
               </div>
-              <div className="relative min-h-0 flex-1 overflow-y-auto p-4">
+              <div className="relative min-h-0 flex-1 overflow-y-auto p-4 max-lg:pb-44">
                 <MapMarkers
                   markers={markers}
                   onPick={(m) => { if (quests.some((q) => q.ref === m.ref)) setOpenRef(m.ref); else toast({ title: `Quest complete: ${m.title}` }); }}
