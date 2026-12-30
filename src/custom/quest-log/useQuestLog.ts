@@ -7,12 +7,13 @@ import { ToastAction, type ToastActionElement } from '@/components/ui/toast';
 import { useFetch } from '@/lib/hooks/useFetch';
 import type { Chore } from '@/types';
 import { useTasks } from '@/lib/hooks/useTasks';
+import type { FinishedQuest } from './markers';
 import { buildParty, type PartyMember } from './party';
 import { MAX_SKILL, PROFESSION_LABEL, skillUps, type Skills } from './professions';
 import { applyChange, EMPTY_STATE, parseState, type QuestChange, type QuestState } from './state';
 
-type QuestLogData = { state: QuestState; party: PartyMember[]; skills: Skills };
-const EMPTY: QuestLogData = { state: EMPTY_STATE, party: [], skills: {} };
+type QuestLogData = { state: QuestState; party: PartyMember[]; skills: Skills; finished: FinishedQuest[] };
+const EMPTY: QuestLogData = { state: EMPTY_STATE, party: [], skills: {}, finished: [] };
 
 /** Often enough that a quest ticked on or off from a phone reaches the wall while you look. */
 const REFRESH_MS = 60 * 1000;
@@ -20,8 +21,8 @@ const REFRESH_MS = 60 * 1000;
 const TASK_LIMIT = 100;
 
 function transform(json: unknown): QuestLogData {
-  const { state, party, skills } = (json ?? {}) as { state?: unknown; party?: unknown; skills?: Skills };
-  return { state: parseState(state), party: Array.isArray(party) ? (party as PartyMember[]) : [], skills: skills ?? {} };
+  const { state, party, skills, finished } = (json ?? {}) as { state?: unknown; party?: unknown; skills?: Skills; finished?: FinishedQuest[] };
+  return { state: parseState(state), party: Array.isArray(party) ? (party as PartyMember[]) : [], skills: skills ?? {}, finished: finished ?? [] };
 }
 
 const failed = () => toast({ title: 'That did not save. Please try again.', variant: 'destructive' });
@@ -121,5 +122,5 @@ export function useQuestLog(pinFree: () => Promise<boolean>, chores: Chore[], on
   }, [pinFree, requireAuth, toggleTask, refreshTasks, refresh]);
 
   const party = useMemo(() => buildParty(data.party, data.state), [data]);
-  return { state: data.state, skills: data.skills, party, tasks, loading, error: error ?? tasksError, change, assign, completeTask };
+  return { state: data.state, skills: data.skills, finished: data.finished, party, tasks, loading, error: error ?? tasksError, change, assign, completeTask };
 }

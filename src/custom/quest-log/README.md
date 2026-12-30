@@ -10,6 +10,10 @@ the real shoreline. A narrow screen crops its west side.
 
 - **Timed quests:** calendar events on the map, each with a countdown. An event
   shows a person's face when its colour is that person's colour.
+- **Markers:** a "!" on the map for each quest on the home screen still to do, and
+  a "?" for each one done in the last day or waiting for a parent. Each has a
+  random place that it keeps, clear of the cards and the town names (`markers.ts`).
+  When the map is too full, some are left out. Tap one to open its quest.
 - **Time, date, weather and photos:** a panel down the side of a wide screen and
   along the top of a narrow one. The button beside the settings gear turns each
   part on or off, for that screen only. Weather and photos are the ones Prism

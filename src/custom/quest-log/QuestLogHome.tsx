@@ -10,10 +10,13 @@ import { useNow } from '@/lib/hooks/useNow';
 import { usePersistedState } from '@/lib/hooks/usePersistedState';
 import { formatDisplayTime } from '@/lib/utils/timeFormat';
 import { cn } from '@/lib/utils';
+import { toast } from '@/components/ui/use-toast';
 import type { ThemedHomeProps } from '@/custom/themes/types';
 import { CharacterDialog } from './CharacterDialog';
 import { HomePanel } from './HomePanel';
 import { FRAME, HEADER_BAR, LEATHER, PARCHMENT, STONE_BUTTON } from './look';
+import { MapMarkers } from './MapMarkers';
+import { questMarkers } from './markers';
 import { isPanelChoice, PANEL_ALL, PANEL_KEY } from './panel';
 import { PanelDialog } from './PanelDialog';
 import { ParchmentMap } from './ParchmentMap';
@@ -57,6 +60,7 @@ export function QuestLogHome({ events, eventsLoading, chores, onCompleteChore, o
 
   const quests = useMemo(() => buildQuests(tasks, chores, state), [tasks, chores, state]);
   const timed = useMemo(() => upcomingQuests(events, state, { now, today, days, timeZone }), [events, state, now, today, days, timeZone]);
+  const markers = questMarkers(quests, chores, log.finished, state, { now, today });
   const sharedLevel = partyLevel(party.map((p) => p.character));
 
   const track = (ref: string, tracked: boolean) => { void change({ op: 'track', ref, tracked }); };
@@ -88,7 +92,11 @@ export function QuestLogHome({ events, eventsLoading, chores, onCompleteChore, o
                   <button key={r.days} type="button" aria-pressed={days === r.days} onClick={() => setDays(r.days)} className={STONE_BUTTON}>{r.label}</button>
                 ))}
               </div>
-              <div className="relative min-h-0 flex-1 overflow-y-auto p-4">
+              <div className="relative min-h-0 flex-1 overflow-y-auto p-4 max-lg:pb-44">
+                <MapMarkers
+                  markers={markers}
+                  onPick={(m) => { if (quests.some((q) => q.ref === m.ref)) setOpenRef(m.ref); else toast({ title: `Quest complete: ${m.title}` }); }}
+                />
                 {!(eventsLoading && events.length === 0) && (
                   <TimedQuests quests={timed} party={party} today={today} now={now} choosing={choosing} onOpen={onOpenEvent} onTrack={track} />
                 )}
