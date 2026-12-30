@@ -1,0 +1,36 @@
+/* A scroll bar wide enough for a finger, on the boxes that fill a page, the
+   task, chore and wish columns, and the Quest Log home screen. Small lists inside widgets and calendar
+   cells keep upstream's thin one: a wide bar would cover their text, and they
+   scroll by dragging. Phones keep the thin one too.
+   Chrome ignores ::-webkit-scrollbar while scrollbar-width or -color is set. */
+@layer base {
+  @media (min-width: 768px) {
+    .h-page > :is(.overflow-y-auto, .overflow-auto),
+    .h-page > * > :is(.overflow-y-auto, .overflow-auto).flex-1,
+    .h-page .h-full:is(.overflow-y-auto, .overflow-auto),
+    .h-page .overscroll-contain.overflow-y-auto,
+    [data-quest-log] .flex-1.overflow-y-auto,
+    [role='dialog'].overflow-y-auto {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+
+      &::-webkit-scrollbar {
+        width: 24px;
+        height: 24px;
+      }
+
+      &::-webkit-scrollbar-thumb {
+        min-height: 64px;
+        border: 4px solid transparent;
+        border-radius: 9999px;
+        background-color: hsl(var(--muted-foreground) / 0.45);
+        background-clip: padding-box;
+      }
+    }
+
+    /* The Quest Log's own bronze, since the theme's grey disappears on its dark panels. */
+    [data-quest-log] .flex-1.overflow-y-auto::-webkit-scrollbar-thumb {
+      background-color: #8a6d3b;
+    }
+  }
+}

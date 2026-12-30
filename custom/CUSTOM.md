@@ -37,6 +37,7 @@ the container), then runs `docker compose up -d --build`.
 | Custom widgets | `src/custom/widgets/` | `src/custom/widgets/README.md` |
 | Countdown widget | `src/custom/widgets/CountdownWidget.tsx`, `src/custom/countdown/`, `src/app/api/countdown/` | `src/custom/widgets/README.md` |
 | Meal plan import (photo or pasted text) | `src/custom/mealplan/`, `src/app/api/meal-plan-import/`, `@anthropic-ai/sdk` dependency, `ANTHROPIC_API_KEY` in `.env.example` | `src/custom/mealplan/README.md` |
+| Drag to scroll, and wider scroll bars | `src/custom/touch-scroll/` | `src/custom/touch-scroll/README.md` |
 
 None of it changes the database schema.
 
@@ -58,3 +59,5 @@ merge, check they are still there.
 | `src/app/tasks/TaskModal.tsx`, `src/app/chores/ChoreModal.tsx` | Import, `useProfessionPick`, saving it on submit, and the `ProfessionField` row | Professions on tasks and chores |
 | `src/app/tasks/TasksView.tsx`, `src/app/chores/useChoreModals.ts` | `saveProfession` for a new task or chore. `TasksView` also sends `null` for "Anyone", which upstream drops | Professions, and taking an owner off a task |
 | `src/app/api/tasks/[id]/route.ts` | Records who ticked a task in `completedBy` (2 lines) | Professions |
+| `src/app/layout.tsx` | Two imports and `<TouchScroll />` (3 lines) | Easier scrolling |
+| `e2e/calendar-page.spec.ts` | The mouse drag test moves to the task in steps, so it reads as a mouse | Easier scrolling |

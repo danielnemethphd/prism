@@ -186,7 +186,8 @@ test.describe('the Calendar page', () => {
       const target = page.locator('[data-agenda-day]').filter({ has: page.locator('[data-agenda-day-word]', { hasText: /^Tomorrow$/ }) });
       const from = (await row.boundingBox())!;
       const to = (await target.boundingBox())!;
-      await page.mouse.move(from.x + 20, from.y + from.height / 2);
+      // CUSTOM: arrive in steps, as a mouse does; one jump reads as a finger (src/custom/touch-scroll).
+      await page.mouse.move(from.x + 20, from.y + from.height / 2, { steps: 8 });
       await page.mouse.down();
       await page.mouse.move(from.x + 20, from.y + from.height / 2 + 10, { steps: 3 });
       await page.mouse.move(to.x + 40, to.y + Math.min(to.height / 2, 30), { steps: 12 });

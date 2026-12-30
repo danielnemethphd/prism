@@ -31,6 +31,7 @@
 
 // Import global styles (including Tailwind CSS)
 import '@/styles/globals.css';
+import '@/custom/touch-scroll/touch-scroll.css'; // CUSTOM: easier scrolling
 
 // Bundle a color emoji webfont so emoji (🎯 🎂 🛒 🏆 …) render even on clients
 // with no system emoji font — e.g. a bare Raspberry Pi OS / minimal Chromium
@@ -55,6 +56,7 @@ import { ErrorBoundary } from '@/components/ErrorBoundary';
 // heavy dependencies (Screensaver imports WIDGET_REGISTRY + useDashboardData).
 import { LazyOverlays } from '@/components/layout/LazyOverlays';
 import { DemoBanner } from '@/components/layout/DemoBanner';
+import { TouchScroll } from '@/custom/touch-scroll/TouchScroll'; // CUSTOM: easier scrolling
 
 // Toast notifications
 import { Toaster } from '@/components/ui/toaster';
@@ -370,6 +372,7 @@ export default async function RootLayout({
         <ErrorBoundary>
           <Providers defaultMode={defaultMode}>
             <DemoBanner />
+            <TouchScroll />{/* CUSTOM: easier scrolling */}
             {children}
             <LazyOverlays />
             <Toaster />
