@@ -5,6 +5,9 @@ Prism, and `/` becomes a quest log until another theme is picked. The dashboard
 under it is not changed. All art here is drawn for Prism; none of it comes from
 a game, and none should be added, because this fork is public.
 
+The map (`ParchmentMap.tsx`) is the coast from Jupiter to West Palm Beach, drawn over
+the real shoreline. A narrow screen crops its west side.
+
 - **Timed quests:** calendar events on the map, each with a countdown. An event
   shows a person's face when its colour is that person's colour.
 - **Time, date, weather and photos:** a panel down the side of a wide screen and
