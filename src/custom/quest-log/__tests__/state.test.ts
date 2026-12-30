@@ -9,7 +9,7 @@ describe('parseState', () => {
 
   it('keeps the good parts of a row with one damaged part', () => {
     expect(parseState({ untracked: ['task:a'], difficulty: { 'task:a': 'impossible' } }))
-      .toEqual({ untracked: ['task:a'], difficulty: {}, characters: {}, professions: {} });
+      .toEqual({ untracked: ['task:a'], difficulty: {}, characters: {}, professions: {}, shares: {} });
   });
 });
 

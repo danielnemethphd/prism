@@ -25,7 +25,7 @@ import { useIsMobile } from '@/lib/hooks/useIsMobile';
 import { useTaskGrouping } from '@/app/tasks/useTaskGrouping';
 import { TaskContentArea } from '@/app/tasks/TaskContentArea';
 import type { GroupBy } from '@/app/tasks/taskGroupTypes';
-import { saveProfession } from '@/custom/quest-log/ProfessionField'; // CUSTOM: quest log professions
+import { saveQuestPicks } from '@/custom/quest-log/QuestFields'; // CUSTOM: quest log professions and sharing
 import { usePendingTaskDeletions } from '@/lib/hooks/usePendingTaskDeletions';
 import { PendingTaskDeletionsModal } from '@/app/tasks/PendingTaskDeletionsModal';
 
@@ -243,7 +243,7 @@ export function TasksView() {
                   }),
                 });
                 if (!res.ok) throw new Error('Failed to create task');
-                if (task.profession) await saveProfession('task', (await res.json()).id, task.profession); // CUSTOM: quest log professions
+                if (task.quest) await saveQuestPicks('task', (await res.json()).id, task.quest); // CUSTOM: quest log professions and sharing
                 refreshTasks();
                 setShowAddModal(false);
               } catch (err) {

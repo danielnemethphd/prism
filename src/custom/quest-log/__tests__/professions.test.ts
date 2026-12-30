@@ -74,6 +74,11 @@ it('takes a pick for a task or a chore, not for an event', () => {
   expect(applyChange(EMPTY_STATE, { op: 'profession', ref: 'task:a', profession: 'cooking' }).professions).toEqual({ 'task:a': 'cooking' });
 });
 
+it('adds up halves and thirds before rounding down', () => {
+  const total = (times: number, skill: number) => totalSkills(updateLedger({}, { ...base, completions: did('dishes', times, skill) })).emma;
+  expect([total(1, 0.5), total(2, 0.5), total(3, 1 / 3), total(3, 1.5)]).toEqual([{ cooking: 0 }, { cooking: 1 }, { cooking: 1 }, { cooking: 4 }]);
+});
+
 it('reports only what went up', () => {
   expect(skillUps({ emma: { cooking: 2, trading: 5 } }, { emma: { cooking: 3, trading: 4 } })).toEqual([{ memberId: 'emma', profession: 'cooking', skill: 3 }]);
 });

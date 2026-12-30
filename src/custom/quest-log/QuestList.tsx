@@ -27,8 +27,10 @@ export function TrackBox({ title, tracked, onChange }: { title: string; tracked:
   );
 }
 
-function QuestRow({ quest, level, today, choosing, onOpen, onTrack }: {
+function QuestRow({ quest, partners, level, today, choosing, onOpen, onTrack }: {
   quest: Quest;
+  /** Names of the others doing it too. */
+  partners: string[];
   level: number;
   today: string;
   choosing: boolean;
@@ -50,6 +52,7 @@ function QuestRow({ quest, level, today, choosing, onOpen, onTrack }: {
             [{level}] {quest.title}
           </span>
           {quest.objectives.map((o) => <span key={o.id} className="block text-sm">- {o.title}</span>)}
+          {partners.length > 0 && <span className="block text-sm">- With {partners.join(' and ')}</span>}
           {quest.trains && quest.trains !== 'none' && <span className="block text-sm text-[#d8cbb0]">- Trains {PROFESSION_LABEL[quest.trains]}</span>}
           {quest.waiting && <span className="block text-sm">- Ready to turn in to a parent</span>}
           {due && <span className={cn('block text-sm', due.overdue ? 'text-[#ff8a80]' : 'text-[#d8cbb0]')}>- {due.text}</span>}
@@ -100,7 +103,7 @@ export function QuestList({ quests, party, sharedLevel, today, choosing, onOpen,
   }
   return (
     <div className="flex flex-col gap-1">
-      {groupQuests(shown, party.map((p) => p.id)).map((section) => {
+      {groupQuests(shown, party).map((section) => {
         const character = party.find((p) => p.id === section.key);
         return (
           <Section key={section.key || 'party'} section={section} character={character}>
@@ -108,6 +111,7 @@ export function QuestList({ quests, party, sharedLevel, today, choosing, onOpen,
               <QuestRow
                 key={q.ref}
                 quest={q}
+                partners={party.filter((p) => p.id !== section.key && q.people.includes(p.id)).map((p) => p.name)}
                 level={questLevel(character?.character.level ?? sharedLevel, q.difficulty)}
                 today={today}
                 choosing={choosing}

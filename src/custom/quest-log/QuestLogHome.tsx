@@ -111,7 +111,7 @@ export function QuestLogHome({ events, eventsLoading, chores, onCompleteChore, o
           characterLevel={party.find((p) => p.id === open.assignedTo?.id)?.character.level ?? sharedLevel}
           today={today}
           onClose={() => setOpenRef(null)}
-          onAssign={(memberId) => { void log.assign(open.ref, memberId); }}
+          onAssign={(people) => log.assign(open.ref, people)}
           onComplete={() => {
             setOpenRef(null);
             if (open.kind === 'task') void log.completeTask(open.id);

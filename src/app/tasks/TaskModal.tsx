@@ -16,7 +16,7 @@ import { buildRepeatRule } from '@/lib/utils/repeatRule';
 import { todayKey } from '@/lib/utils/zonedDate';
 import { useTimeFormat } from '@/components/providers';
 import { Trash2 } from 'lucide-react';
-import { type Training, ProfessionField, useProfessionPick } from '@/custom/quest-log/ProfessionField'; // CUSTOM: quest log professions
+import { type QuestPicks, ProfessionField, ShareField, useQuestFields } from '@/custom/quest-log/QuestFields'; // CUSTOM: quest log professions and sharing
 
 interface TaskList {
   id: string;
@@ -43,7 +43,7 @@ export function TaskModal({
     dueDate: string | null;
     dueTime: string | null;
     listId?: string;
-    profession?: Training; // CUSTOM: quest log professions
+    quest?: QuestPicks; // CUSTOM: quest log professions and sharing
   }) => void;
   familyMembers: FamilyMember[];
   taskLists?: TaskList[];
@@ -64,12 +64,12 @@ export function TaskModal({
   const repeatStart = dueDate || todayKey(displayTimezone);
   const [repeat, setRepeat] = useState<Repeat>(() => repeatFromRule(task?.recurrenceRule, task?.dueDate || todayKey(displayTimezone), displayTimezone));
 
-  const profession = useProfessionPick('task', task?.id); // CUSTOM: quest log professions
+  const quest = useQuestFields('task', task?.id, task?.assignedTo?.id); // CUSTOM: quest log professions and sharing
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
-    if (task) profession.save(task.id); // CUSTOM: quest log professions
+    if (task) quest.save(task.id, assignedTo); // CUSTOM: quest log professions and sharing
 
     const selectedMember = familyMembers.find((m) => m.id === assignedTo);
     const recurrenceRule = repeat.kind === 'none' ? null
@@ -89,7 +89,7 @@ export function TaskModal({
       dueTime: due && dueTime ? dueTime : null,
       listId: listId || undefined,
       recurrenceRule,
-      profession: profession.picked, // CUSTOM: quest log professions
+      quest: quest.picks(assignedTo), // CUSTOM: quest log professions and sharing
     });
   };
 
@@ -159,6 +159,9 @@ export function TaskModal({
             </div>
           </div>
 
+          {/* CUSTOM: quest log sharing */}
+          {!task?.parentId && <ShareField fields={quest} ownerId={assignedTo} members={familyMembers} />}
+
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="text-sm font-medium">Due Date</label>
@@ -203,7 +206,7 @@ export function TaskModal({
           </div>
 
           {/* CUSTOM: quest log professions */}
-          {!task?.parentId && <ProfessionField pick={profession} title={title} category={category} />}
+          {!task?.parentId && <ProfessionField fields={quest} title={title} category={category} />}
 
           {taskLists.length > 0 && (
             <div>

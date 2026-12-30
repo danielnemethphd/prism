@@ -41,6 +41,9 @@ const workRefSchema = refSchema.refine((r) => !r.startsWith('event:'));
 /** Far more than a household keeps open; the oldest go first past it. */
 export const MAX_REFS = 2000;
 
+/** Who can share one quest. */
+const MAX_PEOPLE = 10;
+
 export const questStateSchema = z.object({
   /** Quests taken off the home screen. Everything else is on it. */
   untracked: z.array(refSchema).max(MAX_REFS).catch([]).default([]),
@@ -48,10 +51,12 @@ export const questStateSchema = z.object({
   characters: z.record(z.string(), characterSchema).catch({}).default({}),
   /** What someone picked for a task or chore to train, over the one worked out for it. */
   professions: z.record(refSchema, z.enum(TRAININGS)).catch({}).default({}),
+  /** Who shares a task or chore, from when; the last entry holds now, and nobody in it is no longer shared (`shares.ts`). */
+  shares: z.record(refSchema, z.array(z.object({ people: z.array(z.string()).max(MAX_PEOPLE), from: z.string() })).max(20)).catch({}).default({}),
 });
 export type QuestState = z.infer<typeof questStateSchema>;
 
-export const EMPTY_STATE: QuestState = { untracked: [], difficulty: {}, characters: {}, professions: {} };
+export const EMPTY_STATE: QuestState = { untracked: [], difficulty: {}, characters: {}, professions: {}, shares: {} };
 
 /** The stored row, whatever is in it; a damaged part reads as unset. */
 export function parseState(value: unknown): QuestState {
@@ -71,8 +76,8 @@ export const questChangeSchema = z.discriminatedUnion('op', [
 ]);
 export type QuestChange = z.infer<typeof questChangeSchema>;
 
-/** Whose task or chore it is. Saved on the task or chore itself, not in the state above. */
-export const assignSchema = z.object({ op: z.literal('assign'), ref: workRefSchema, memberId: z.string().uuid().nullable() });
+/** Whose task or chore it is. The first is saved on the task or chore itself, the rest as its share. */
+export const assignSchema = z.object({ op: z.literal('assign'), ref: workRefSchema, memberIds: z.array(z.string().uuid()).max(MAX_PEOPLE) });
 export type Assignment = z.infer<typeof assignSchema>;
 
 export function applyChange(state: QuestState, change: QuestChange): QuestState {
@@ -101,8 +106,8 @@ export function applyChange(state: QuestState, change: QuestChange): QuestState 
  * Ticking a repeating task makes a new one with its own id. Hand the old
  * one's choices to the new one, or a daily quest would lose its colour, and
  * come back to the home screen, every day. Returns `state` itself when there
- * is nothing to hand on. What it trains is copied, not moved: the ticked one
- * still counts towards that profession.
+ * is nothing to hand on. What it trains and who shares it are
+ * copied, not moved: the ticked one still counts as it did.
  */
 export function inheritRepeats(state: QuestState, repeats: Array<{ id: string; repeatOfId: string }>): QuestState {
   let next = state;
@@ -111,6 +116,8 @@ export function inheritRepeats(state: QuestState, repeats: Array<{ id: string; r
     const to = `task:${id}`;
     const training = next.professions[from];
     if (training && !next.professions[to]) next = { ...next, professions: { ...next.professions, [to]: training } };
+    const share = next.shares[from]?.at(-1);
+    if (share?.people.length && !next.shares[to]) next = { ...next, shares: { ...next.shares, [to]: [share] } };
     const difficulty = next.difficulty[from];
     const hidden = next.untracked.includes(from);
     if (!difficulty && !hidden) continue;

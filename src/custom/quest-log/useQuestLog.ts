@@ -80,12 +80,12 @@ export function useQuestLog(pinFree: () => Promise<boolean>, chores: Chore[], on
     return false;
   }, [requireAuth, setData, refresh]);
 
-  /** Give a task or chore to someone, or to nobody. The server says who may. */
-  const assign = useCallback(async (ref: string, memberId: string | null): Promise<void> => {
+  /** Give a task or chore to these people, or to nobody. The server says who may. */
+  const assign = useCallback(async (ref: string, memberIds: string[]): Promise<void> => {
     if (!(await requireAuth("Who's handing out this quest?"))) return;
     try {
       const res = await fetch('/api/quest-log', {
-        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'assign', ref, memberId }),
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'assign', ref, memberIds }),
       });
       if (!res.ok) {
         const body = (await res.json().catch(() => null)) as { error?: unknown } | null;
@@ -95,8 +95,8 @@ export function useQuestLog(pinFree: () => Promise<boolean>, chores: Chore[], on
       failed();
     }
     // Also after a refusal: someone else may have taken it first.
-    await (ref.startsWith('task:') ? refreshTasks() : onChoresChanged?.());
-  }, [requireAuth, refreshTasks, onChoresChanged]);
+    await Promise.all([refresh(), ref.startsWith('task:') ? refreshTasks() : onChoresChanged?.()]);
+  }, [requireAuth, refresh, refreshTasks, onChoresChanged]);
 
   /** Tick a task, asking who it is unless the household turned that off (#835). */
   const completeTask = useCallback(async (id: string): Promise<boolean> => {
