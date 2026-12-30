@@ -36,6 +36,7 @@ export interface RecipeDetailModalProps {
   onDelete: () => void;
   onToggleFavorite: () => void;
   onAddToShoppingList: (listId: string, ingredients: Array<{ text: string }>) => Promise<void>;
+  customSection?: React.ReactNode; // CUSTOM: recipe versions
 }
 
 export function RecipeDetailModal({
@@ -46,6 +47,7 @@ export function RecipeDetailModal({
   onDelete,
   onToggleFavorite,
   onAddToShoppingList,
+  customSection, // CUSTOM: recipe versions
 }: RecipeDetailModalProps) {
   const [desiredServings, setDesiredServings] = useState(recipe.servings || 1);
   const [showListPicker, setShowListPicker] = useState(false);
@@ -325,6 +327,7 @@ export function RecipeDetailModal({
         </div>
 
         <AddToMealPlanSection recipe={recipe} />
+        {customSection /* CUSTOM: recipe versions */}
 
         <DialogFooter className="flex-col sm:flex-row gap-2">
           <div className="flex gap-2 ml-auto">
