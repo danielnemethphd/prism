@@ -7,6 +7,10 @@ a game, and none should be added, because this fork is public.
 
 - **Timed quests:** calendar events on the map, each with a countdown. An event
   shows a person's face when its colour is that person's colour.
+- **Time, date, weather and photos:** a panel down the side of a wide screen and
+  along the top of a narrow one. The button beside the settings gear turns each
+  part on or off, for that screen only. Weather and photos are the ones Prism
+  already has, from Settings and the Photos page.
 - **Quests:** open tasks and the chores that are due, grouped by person. Subtasks
   are objectives. Tap a quest to complete it or change it.
 - **Difficulty:** trivial (grey), easy (green), normal (yellow), hard (orange),
