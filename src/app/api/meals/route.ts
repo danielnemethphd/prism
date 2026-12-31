@@ -24,6 +24,7 @@ import { getCached } from '@/lib/cache/redis';
 import { invalidateEntity } from '@/lib/cache/cacheKeys';
 import { logActivity } from '@/lib/services/auditLog';
 import { logError } from '@/lib/utils/logError';
+import { updateMealShopping } from '@/custom/mealplan/autoShop'; // CUSTOM: auto shopping list
 
 const cookedByUser = aliasedTable(users, 'cookedByUser');
 
@@ -196,6 +197,7 @@ export async function POST(request: NextRequest) {
     }
 
     await invalidateEntity('meals');
+    await updateMealShopping(null, newMeal.id); // CUSTOM: auto shopping list
 
     logActivity({
       userId: auth.userId,

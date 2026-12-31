@@ -32,6 +32,7 @@ import { useIsMobile } from '@/lib/hooks/useIsMobile';
 import { useSwipeNavigation } from '@/lib/hooks/useSwipeNavigation';
 import { cn } from '@/lib/utils';
 import type { ShoppingItem } from '@/types';
+import { StaplesBar, useFreshLists } from '@/custom/shopping/StaplesBar'; // CUSTOM: staples
 import dynamic from 'next/dynamic';
 
 const CameraScannerOverlay = dynamic(
@@ -67,6 +68,8 @@ export function ShoppingView() {
     toggleItem, deleteItem,
     totalItems, checkedItems, progress,
   } = useShoppingViewData();
+
+  useFreshLists(refreshLists); // CUSTOM: staples
 
   // Auto-advance: if only 1 list, skip list picker and go straight to category
   useEffect(() => {
@@ -354,6 +357,11 @@ export function ShoppingView() {
           ) : activeList && (shoppingMode || !manage) ? (
             // Shopping mode is the list to shop from, ticked and added to (#1312).
             <div className="pb-24 pt-2">
+              {/* CUSTOM: staples */}
+              {(activeList.listType ?? 'grocery') === 'grocery' && (
+                <StaplesBar items={activeList.items as ShoppingItem[]} onUntick={toggleItem} requireAuth={requireAuth}
+                  onAdd={(item) => apiAddItem(activeList.id, item)} />
+              )}
               <ShoppingCalmList
                 // A new list starts fresh: a question left open belongs to the list it was asked on.
                 key={activeList.id}
