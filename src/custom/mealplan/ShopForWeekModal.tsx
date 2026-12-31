@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { toast } from '@/components/ui/use-toast';
 import { useShoppingLists } from '@/lib/hooks/useShoppingLists';
+import { guessCategory } from './categories';
 import { collectWeekIngredients, isOnList, type MealLike, type RecipeLike } from './shopping';
 
 /**
@@ -59,7 +60,9 @@ export function ShopForWeekModal({ weekLabel, meals, recipes, onClose }: ShopFor
     let added = 0;
     try {
       for (const row of toAdd) {
-        await addItem(list.id, { name: row.text.slice(0, 255), notes: `For ${row.meals.join(', ')}`.slice(0, 500) });
+        await addItem(list.id, {
+          name: row.text.slice(0, 255), category: guessCategory(row.text), notes: `For ${row.meals.join(', ')}`.slice(0, 500),
+        });
         added++;
       }
       toast({ title: `Added ${added} item${added === 1 ? '' : 's'} to ${list.name}`, variant: 'success' });

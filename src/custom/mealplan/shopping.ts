@@ -79,3 +79,75 @@ export function isOnList(text: string, items: readonly { name: string; checked: 
   const key = normalize(text);
   return items.some((i) => !i.checked && normalize(i.name) === key);
 }
+
+/** A planned meal as the database has it. */
+export type PlannedMealRow = MealLike & {
+  id: string;
+  /** The day it's for, YYYY-MM-DD. */
+  date: string;
+  cookedAt?: Date | string | null;
+};
+
+export type ListItemRow = { id: string; name: string; checked: boolean; source: string; notes: string | null };
+
+/** Marks the items the meal plan put on a list, so only those are changed or removed with it. */
+export const MEAL_PLAN_SOURCE = 'meal-plan';
+
+export type ListChanges = {
+  add: { name: string; notes: string }[];
+  renote: { id: string; notes: string }[];
+  remove: string[];
+};
+
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const withDay = (m: PlannedMealRow): MealLike => ({
+  ...m, name: `${m.name} (${WEEKDAYS[new Date(`${m.date}T00:00:00Z`).getUTCDay()]})`,
+});
+
+/**
+ * What a list needs after one meal was planned (`before` null), changed, or
+ * taken off the plan (`after` null). Only that meal's ingredients are looked
+ * at, so an item someone deleted doesn't come back with the next meal.
+ * Items added by hand and items already ticked off are never touched.
+ */
+export function planListChanges({ before, after, planned, recipes, items, today }: {
+  before: PlannedMealRow | null;
+  after: PlannedMealRow | null;
+  /** Every meal planned from today on, `after` included. */
+  planned: readonly PlannedMealRow[];
+  recipes: readonly RecipeLike[];
+  items: readonly ListItemRow[];
+  /** Today for the household, YYYY-MM-DD. */
+  today: string;
+}): ListChanges {
+  const changes: ListChanges = { add: [], renote: [], remove: [] };
+  if (before && after && before.name === after.name && before.date === after.date
+    && (before.recipeId ?? null) === (after.recipeId ?? null)
+    && (before.ingredients ?? '') === (after.ingredients ?? '')) return changes; // e.g. marked cooked
+
+  const toCook = (m: PlannedMealRow) => !m.cookedAt && m.date >= today;
+  const keysOf = (m: PlannedMealRow | null) =>
+    (m ? collectWeekIngredients([m], recipes) : []).map((i) => normalize(i.text));
+  const needed = new Map(
+    collectWeekIngredients(planned.filter(toCook).map(withDay), recipes).map((i) => [normalize(i.text), i]),
+  );
+  const neededBefore = new Set(before && toCook(before) ? keysOf(before) : []);
+  const neededAfter = new Set(after && toCook(after) ? keysOf(after) : []);
+
+  for (const key of new Set([...keysOf(before), ...keysOf(after)])) {
+    const onList = items.filter((i) => !i.checked && normalize(i.name) === key);
+    const ours = onList.filter((i) => i.source === MEAL_PLAN_SOURCE);
+    const need = needed.get(key);
+    if (!need) {
+      changes.remove.push(...ours.map((i) => i.id));
+      continue;
+    }
+    const notes = `For ${need.meals.join(', ')}`.slice(0, 500);
+    if (onList.length === 0) {
+      if (neededAfter.has(key) && !neededBefore.has(key)) changes.add.push({ name: need.text.slice(0, 255), notes });
+    } else {
+      changes.renote.push(...ours.filter((i) => i.notes !== notes).map((i) => ({ id: i.id, notes })));
+    }
+  }
+  return changes;
+}

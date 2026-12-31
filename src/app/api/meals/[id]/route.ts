@@ -18,6 +18,7 @@ import { mealDate } from '@/lib/utils/mealDate';
 import { invalidateEntity } from '@/lib/cache/cacheKeys';
 import { logActivity } from '@/lib/services/auditLog';
 import { logError } from '@/lib/utils/logError';
+import { mealForShopping, updateMealShopping } from '@/custom/mealplan/autoShop'; // CUSTOM: auto shopping list
 
 const cookedByUser = aliasedTable(users, 'cookedByUser');
 
@@ -175,6 +176,8 @@ export async function PATCH(
       updateData.cookedAt = validation.data.cookedBy ? new Date() : null;
     }
 
+    const shopBefore = await mealForShopping(id); // CUSTOM: auto shopping list
+
     // Execute update
     await db
       .update(meals)
@@ -224,6 +227,7 @@ export async function PATCH(
     }
 
     await invalidateEntity('meals');
+    await updateMealShopping(shopBefore, id); // CUSTOM: auto shopping list
 
     const patchSummary = ('cookedBy' in validation.data && validation.data.cookedBy)
       ? `Marked cooked: ${updatedMealWithUser.name}`
@@ -274,12 +278,15 @@ export async function DELETE(
       );
     }
 
+    const shopBefore = await mealForShopping(id); // CUSTOM: auto shopping list
+
     // Delete the meal
     await db
       .delete(meals)
       .where(eq(meals.id, id));
 
     await invalidateEntity('meals');
+    await updateMealShopping(shopBefore, id); // CUSTOM: auto shopping list
 
     logActivity({
       userId: auth.userId,
