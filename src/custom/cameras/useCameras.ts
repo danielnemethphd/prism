@@ -7,7 +7,7 @@ import { NOT_CONNECTED, type CamerasResponse } from './types';
 const CHANGED = 'prism:cameras-changed';
 const NOTHING: CamerasResponse = { mayWatch: false, videoService: true, cameras: { nanit: NOT_CONNECTED, ring: NOT_CONNECTED } };
 
-/** Tells every camera widget on the page to look again, after a sign-in or a change. */
+/** Tells the Security page to look again, after a sign-in or a change. */
 export function camerasChanged(): void {
   window.dispatchEvent(new Event(CHANGED));
 }

@@ -3,11 +3,13 @@
  */
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { navCacheInvalidate } from '@/lib/utils/navCache';
-import { NanitWidget, RING_LIMIT_MS, RingWidget } from '../CameraWidget';
+import { RING_LIMIT_MS } from '../CameraPanel';
 import { FIRST_PICTURE_MS, FROZEN_MS, needsPlaylist } from '../LiveVideo';
+import { SecurityView } from '../SecurityView';
 import { NOT_CONNECTED, type CamerasResponse } from '../types';
 
 jest.mock('@/components/ui/use-toast', () => ({ toast: jest.fn() }));
+jest.mock('@/components/layout/PageWrapper', () => ({ PageWrapper: ({ children }: { children: unknown }) => children }));
 jest.mock('@/components/providers', () => ({
   useAuth: () => ({ activeUser: null, requireAuth: async () => ({ id: 'u1', role: 'parent' }) }),
 }));
@@ -34,7 +36,7 @@ const watch = async (name: RegExp) => {
 const wait = (ms: number) => act(async () => { await jest.advanceTimersByTimeAsync(ms); });
 
 it('plays nothing until it is tapped, and lets go of the camera on Stop', async () => {
-  render(<NanitWidget />);
+  render(<SecurityView />);
   await screen.findByRole('button', { name: /Watch Nanit/ });
   expect(screen.queryByLabelText('Live video')).toBeNull();
   const video = await watch(/Watch Nanit/);
@@ -46,7 +48,7 @@ it('plays nothing until it is tapped, and lets go of the camera on Stop', async 
 });
 
 it('covers a picture that has frozen and asks the camera again', async () => {
-  render(<NanitWidget />);
+  render(<SecurityView />);
   const video = await watch(/Watch Nanit/);
   const first = video.src;
   expect(screen.getByRole('status').textContent).toContain('Connecting');
@@ -60,31 +62,36 @@ it('covers a picture that has frozen and asks the camera again', async () => {
 });
 
 it('gives the first picture longer', async () => {
-  render(<NanitWidget />);
+  render(<SecurityView />);
   await watch(/Watch Nanit/);
   await wait(FIRST_PICTURE_MS - 1_000);
   expect(screen.getByRole('status').textContent).toContain('Connecting');
 });
 
 it('stops the doorbell after five minutes, but not the baby monitor', async () => {
-  const ring = render(<RingWidget />);
+  render(<SecurityView />);
   await watch(/Watch Ring/);
+  fireEvent.click(screen.getByRole('button', { name: /Watch Nanit/ }));
+  expect(screen.getAllByLabelText('Live video')).toHaveLength(2);
   await wait(RING_LIMIT_MS);
-  expect(screen.queryByLabelText('Live video')).toBeNull();
+  expect((screen.getByLabelText('Live video') as HTMLVideoElement).src).toContain('/nanit/');
   expect(screen.getByText(/Stopped after 5 minutes/)).toBeTruthy();
-  ring.unmount();
-  jest.useRealTimers();
-  render(<NanitWidget />);
-  await watch(/Watch Nanit/);
-  await wait(RING_LIMIT_MS);
-  expect(screen.getByLabelText('Live video')).toBeTruthy();
+});
+
+it('lets go of both cameras when the page is left', async () => {
+  const page = render(<SecurityView />);
+  await watch(/Watch Ring/);
+  fireEvent.click(screen.getByRole('button', { name: /Watch Nanit/ }));
+  const videos = screen.getAllByLabelText('Live video');
+  page.unmount();
+  expect(videos.map((v) => v.hasAttribute('src'))).toEqual([false, false]);
 });
 
 it('holds the screensaver off while it plays, without counting as someone at the screen', async () => {
   const moved = jest.fn(() => localStorage.setItem('prism-last-activity', 'now'));
   window.addEventListener('mousemove', moved);
   localStorage.setItem('prism-last-activity', '5');
-  render(<NanitWidget />);
+  render(<SecurityView />);
   await watch(/Watch Nanit/);
   await wait(16_000);
   expect(moved).toHaveBeenCalled();
@@ -98,19 +105,21 @@ it('holds the screensaver off while it plays, without counting as someone at the
 
 it('offers a parent to allow the screen when it may not watch', async () => {
   state = { mayWatch: false, videoService: true, cameras: { nanit: NOT_CONNECTED, ring: NOT_CONNECTED } };
-  render(<NanitWidget />);
-  fireEvent.click(await screen.findByRole('button', { name: 'Always show here' }));
+  render(<SecurityView />);
+  const allow = await screen.findByRole('button', { name: 'Always show here' });
+  expect(screen.queryByText('Nanit')).toBeNull();
+  fireEvent.click(allow);
   await waitFor(() => expect(fetchMock).toHaveBeenCalledWith('/api/cameras/screen', { method: 'POST' }));
 });
 
 it('says what is missing: the service, the account, or a new sign-in', async () => {
   state = { ...state, videoService: false };
-  const first = render(<NanitWidget />);
-  expect(await screen.findByText(/video service is not running/)).toBeTruthy();
+  const first = render(<SecurityView />);
+  expect(await screen.findAllByText(/video service is not running/)).toHaveLength(2);
   first.unmount();
   navCacheInvalidate(/.*/);
   state = { mayWatch: true, videoService: true, cameras: { nanit: { ...ON, needsSignIn: true }, ring: NOT_CONNECTED } };
-  render(<><NanitWidget /><RingWidget /></>);
+  render(<SecurityView />);
   expect(await screen.findByRole('button', { name: 'Sign in again' })).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Set up' }));
   expect(await screen.findByLabelText('Ring password')).toBeTruthy();

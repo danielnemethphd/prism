@@ -1,8 +1,10 @@
 # Nanit and Ring cameras
 
-Two dashboard widgets, **Nanit camera** and **Ring doorbell**, that play live
-video after a tap, with sound, full screen and stop buttons. Add them from the
-dashboard editor, then press **Set up** on each and sign in once as a parent.
+The **Security** page in the menu. It shows the Nanit baby monitor and the Ring
+doorbell, and plays live video after a tap, with sound, full screen and stop
+buttons. Press **Set up** on each camera and sign in once as a parent.
+
+To keep the page in the bar at the bottom, or to hide it, see Settings, Features.
 
 This is for a look at the nursery or the front door. It is **not a replacement
 for the Nanit app's alerts**: it can drop out, and it makes no noise when it does.
@@ -11,7 +13,7 @@ for the Nanit app's alerts**: it can drop out, and it makes no noise when it doe
 
 - **Who can watch.** Signed-in family members, and screens a parent has allowed
   with **Always show here**. That is stricter than the rest of the dashboard,
-  which anyone who can reach Prism can read. The gear on a widget has **Take
+  which anyone who can reach Prism can read. The button at the top of a camera has **Take
   the cameras off every screen**, which undoes it everywhere.
 - **Signing in.** Nanit and Ring each send a code. The password is used once
   and not saved. The sign-in they return is saved, encrypted with
@@ -19,7 +21,7 @@ for the Nanit app's alerts**: it can drop out, and it makes no noise when it doe
   rows of `settings`. No database changes.
 - **While it plays** the screensaver stays away. The doorbell stops by itself
   after five minutes, since it may run on a battery; the Nanit plays until
-  someone stops it.
+  someone stops it. Leaving the page stops both.
 - **If the picture freezes** for 8 seconds it is covered with "No live picture"
   and Prism keeps trying, so an old picture is never taken for a live one.
 - **On an iPhone** it plays too, a few seconds further behind.
@@ -48,7 +50,7 @@ for Ring, and look at how
 
 | File | What |
 | --- | --- |
-| `CameraWidget.tsx`, `LiveVideo.tsx`, `CameraSetupDialog.tsx` | The widget, the player, the sign-in box |
+| `SecurityView.tsx`, `CameraPanel.tsx`, `LiveVideo.tsx`, `CameraSetupDialog.tsx` | The page, one camera on it, the player, the sign-in box |
 | `access.ts`, `src/app/api/cameras/screen/` | Who may watch |
 | `server.ts`, `src/app/api/cameras/` | Signing in, and getting a camera to send |
 | `nanitApi.ts`, `nanitControl.ts`, `nanitProto.ts` | Talking to Nanit |

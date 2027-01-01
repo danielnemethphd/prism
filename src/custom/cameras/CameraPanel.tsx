@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Baby, BellRing, Lock, Maximize, Play, Settings2, Square, Volume2, VolumeX } from 'lucide-react';
+import { Baby, BellRing, Maximize, Play, Settings2, Square, Volume2, VolumeX } from 'lucide-react';
 import { useAuth } from '@/components/providers';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/use-toast';
@@ -9,8 +9,8 @@ import { WidgetContainer } from '@/components/widgets/WidgetContainer';
 import { CameraSetupDialog } from './CameraSetupDialog';
 import { LiveVideo } from './LiveVideo';
 import { useKeepScreenOn } from './keepScreenOn';
-import type { CameraId } from './types';
-import { camerasChanged, useCameras } from './useCameras';
+import type { CameraId, CameraStatus } from './types';
+import { camerasChanged } from './useCameras';
 
 /** A doorbell may run on a battery, and every second of video uses it. */
 export const RING_LIMIT_MS = 5 * 60_000;
@@ -20,24 +20,28 @@ const KINDS = {
   ring: { title: 'Ring doorbell', icon: BellRing, limitMs: RING_LIMIT_MS },
 } as const;
 
-export type CameraWidgetProps = { className?: string; gridW?: number; gridH?: number };
-
 /**
  * A live camera (custom, see README.md beside this file). It plays only after a
  * tap, and holds the screensaver off while it does.
  */
-function CameraWidget({ camera, className }: CameraWidgetProps & { camera: CameraId }) {
+export function CameraPanel({ camera, status, videoService, error, reload }: {
+  camera: CameraId;
+  status: CameraStatus;
+  /** Whether the container that fetches the video is up. */
+  videoService: boolean;
+  error: string | null;
+  reload: () => void;
+}) {
   const { title, icon: Icon, limitMs } = KINDS[camera];
-  const { requireAuth, activeUser } = useAuth();
-  const { data, loading, error, reload } = useCameras();
+  const { requireAuth } = useAuth();
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
   const [timedOut, setTimedOut] = useState(false);
   const [settingUp, setSettingUp] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
-  const status = data.cameras[camera];
-  const live = playing && data.mayWatch && status.connected && !status.needsSignIn;
+  const ready = status.connected && !status.needsSignIn;
+  const live = playing && ready;
   useKeepScreenOn(live);
 
   const stop = useCallback(() => {
@@ -52,31 +56,11 @@ function CameraWidget({ camera, className }: CameraWidgetProps & { camera: Camer
     return () => clearTimeout(timer);
   }, [live, limitMs, stop]);
 
-  // Signing in or out changes what this screen may see.
-  const who = activeUser?.id;
-  const lastWho = useRef(who);
-  useEffect(() => {
-    if (lastWho.current === who) return;
-    lastWho.current = who;
-    reload();
-  }, [who, reload]);
-
   const setUp = async () => {
     const user = await requireAuth(`Set up ${title}`, 'A parent signs in first', { parentsOnly: true });
     if (!user) return;
     if (user.role === 'parent') setSettingUp(true);
     else toast({ title: 'Only a parent can set up cameras.' });
-  };
-
-  const allowHere = async () => {
-    const user = await requireAuth('Show cameras on this screen', 'A parent signs in first', { parentsOnly: true });
-    if (!user) return;
-    const res = await fetch('/api/cameras/screen', { method: 'POST' }).catch(() => null);
-    if (!res?.ok) {
-      const problem = await res?.json().catch(() => null);
-      toast({ title: typeof problem?.error === 'string' ? problem.error : 'Could not allow this screen. Try again.', variant: 'destructive' });
-    }
-    camerasChanged();
   };
 
   const fullScreen = () => {
@@ -86,15 +70,13 @@ function CameraWidget({ camera, className }: CameraWidgetProps & { camera: Camer
     else video?.webkitEnterFullscreen?.(); // iPhone: only the video itself can
   };
 
-  const ready = data.mayWatch && status.connected && !status.needsSignIn;
   return (
     <WidgetContainer
       title={title}
+      size="small" // one row of the page; the default takes two
       widgetType={`camera-${camera}`}
       icon={<Icon className="h-4 w-4" />}
-      loading={loading}
       error={live ? null : error}
-      className={className}
       actions={ready && (
         <Button variant="ghost" size="icon" className="h-11 w-11" aria-label={`${title} settings`} onClick={setUp}>
           <Settings2 className="h-4 w-4" />
@@ -112,12 +94,7 @@ function CameraWidget({ camera, className }: CameraWidgetProps & { camera: Camer
             <VideoButton label="Stop" onClick={stop}><Square className="h-5 w-5" /></VideoButton>
           </div>
         </div>
-      ) : !data.mayWatch ? (
-        <Notice icon={<Lock className="h-8 w-8" />} text="Only signed-in family, and screens a parent allows, can see the cameras.">
-          <Button className="h-11" onClick={allowHere}>Always show here</Button>
-          <Button className="h-11" variant="outline" onClick={() => void requireAuth("Who's watching?")}>Sign in</Button>
-        </Notice>
-      ) : !data.videoService ? (
+      ) : !videoService ? (
         <Notice icon={<Icon className="h-8 w-8" />} text="The video service is not running. Update Prism on the Pi to start it.">
           <Button className="h-11" variant="outline" onClick={reload}>Check again</Button>
         </Notice>
@@ -157,12 +134,4 @@ function Notice({ icon, text, children }: { icon: ReactNode; text: string; child
       <div className="flex flex-wrap justify-center gap-2">{children}</div>
     </div>
   );
-}
-
-export function NanitWidget(props: CameraWidgetProps) {
-  return <CameraWidget {...props} camera="nanit" />;
-}
-
-export function RingWidget(props: CameraWidgetProps) {
-  return <CameraWidget {...props} camera="ring" />;
 }

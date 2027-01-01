@@ -42,7 +42,3 @@ Calendar app on a phone; it reaches the wall at the next calendar sync (every
   performance level), so an edited event shows a minute or two after the sync.
 
 Data: `GET /api/countdown` returns `{ countdowns: [{ id, title, dateKey, days, color }] }`.
-
-## Nanit camera and Ring doorbell
-
-Live video. They live in `src/custom/cameras/`; see the README there.

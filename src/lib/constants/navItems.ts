@@ -14,6 +14,7 @@ import {
   Globe,
   Trees,
   Music,
+  Cctv, // CUSTOM: Security page
   Settings,
 } from 'lucide-react';
 
@@ -43,6 +44,7 @@ export const ALL_NAV_ITEMS: NavItem[] = [
   { label: 'Travel', i18nKey: 'nav.travel', href: '/travel', icon: Globe },
   { label: 'Weekend', i18nKey: 'nav.weekend', href: '/weekend', icon: Trees },
   { label: 'Soundboard', i18nKey: 'nav.soundboard', href: '/soundboard', icon: Music },
+  { label: 'Security', i18nKey: 'nav.security', href: '/security', icon: Cctv }, // CUSTOM: Security page
   { label: 'Settings', i18nKey: 'nav.settings', href: '/settings', icon: Settings },
 ];
 

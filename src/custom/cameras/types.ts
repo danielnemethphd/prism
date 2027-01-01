@@ -9,7 +9,7 @@ export function isCameraId(value: unknown): value is CameraId {
 /** One camera on the account, as the picker lists it. */
 export type CameraChoice = { id: string; name: string };
 
-/** What a widget needs to know about its account. Never holds a credential. */
+/** What the page needs to know about its account. Never holds a credential. */
 export type CameraStatus = {
   connected: boolean;
   /** The account turned the saved sign-in down; someone has to sign in again. */

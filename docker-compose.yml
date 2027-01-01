@@ -130,7 +130,7 @@ services:
     networks:
       - prism-network
 
-  # CUSTOM: live video for the Nanit and Ring widgets (src/custom/cameras).
+  # CUSTOM: live video on the Security page (src/custom/cameras).
   # Logs are off because they would hold stream addresses, which hold a token;
   # the app logs what goes wrong without them.
   # No ports: only the app can reach it, and the app checks who is watching.
