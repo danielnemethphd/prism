@@ -42,6 +42,7 @@ the container), then runs `docker compose up -d --build`.
 | Recipe bank import (one text file) | `src/custom/recipes/`, `src/app/api/recipes-bulk-import/`, `public/custom/recipe-bank-template.txt` | `src/custom/recipes/README.md` |
 | Our versions of recipes | `src/custom/recipes/versions.ts`, `src/custom/recipes/RecipeVersions.tsx` | `src/custom/recipes/README.md` |
 | Drag to scroll, and wider scroll bars | `src/custom/touch-scroll/` | `src/custom/touch-scroll/README.md` |
+| Nanit and Ring camera widgets | `src/custom/cameras/`, `src/app/api/cameras/`, the `cameras` service in `docker-compose.yml` | `src/custom/cameras/README.md` |
 
 None of it changes the database schema.
 
@@ -53,6 +54,7 @@ merge, check they are still there.
 | File | Change | For |
 | --- | --- | --- |
 | `src/components/widgets/widgetRegistry.ts` | Import, then spread `CUSTOM_WIDGETS` into `WIDGET_REGISTRY` and `CUSTOM_SCREENSAVER_WIDGETS` into `SCREENSAVER_WIDGETS` (3 lines) | Custom widgets |
+| `docker-compose.yml` | The `cameras` service, just above `volumes:` (marked `CUSTOM`) | Nanit and Ring cameras |
 | `src/app/meals/MealsView.tsx` | Imports, `Camera` and `ShoppingCart` icons, `showImportModal` and `showShopModal` state, two menu items and two modals (marked `CUSTOM: meal plan import` and `CUSTOM: shop for this week`) | Meal plan import, Shop for this week |
 | `src/app/api/meals/route.ts`, `src/app/api/meals/[id]/route.ts` | Import, then `mealForShopping` before a meal is changed or deleted and `updateMealShopping` after it is added, changed or deleted (7 lines, marked `CUSTOM: auto shopping list`) | Shopping list filled from the meal plan |
 | `src/app/shopping/ShoppingView.tsx` | Import, `useFreshLists`, and `<StaplesBar />` above the list (marked `CUSTOM: staples`) | Staples |

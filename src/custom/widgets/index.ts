@@ -10,6 +10,8 @@ import type { WidgetRegistryEntry } from '@/components/widgets/widgetRegistry';
  * the id is saved in layouts, so keep an id once it is in use.
  */
 const CountdownWidget = lazy(() => import('./CountdownWidget').then((m) => ({ default: m.CountdownWidget })));
+const NanitWidget = lazy(() => import('@/custom/cameras/CameraWidget').then((m) => ({ default: m.NanitWidget })));
+const RingWidget = lazy(() => import('@/custom/cameras/CameraWidget').then((m) => ({ default: m.RingWidget })));
 
 export const CUSTOM_WIDGETS: Record<string, WidgetRegistryEntry> = {
   countdown: {
@@ -21,6 +23,24 @@ export const CUSTOM_WIDGETS: Record<string, WidgetRegistryEntry> = {
     defaultW: 12,
     defaultH: 10,
     canBeEmpty: true,
+  },
+  nanitCamera: {
+    component: NanitWidget,
+    label: 'Nanit camera',
+    icon: 'Baby',
+    minW: 10,
+    minH: 8,
+    defaultW: 16,
+    defaultH: 12,
+  },
+  ringCamera: {
+    component: RingWidget,
+    label: 'Ring doorbell',
+    icon: 'BellRing',
+    minW: 10,
+    minH: 8,
+    defaultW: 16,
+    defaultH: 12,
   },
 };
 
