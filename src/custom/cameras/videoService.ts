@@ -1,4 +1,5 @@
 import { CameraError, SignInNeededError } from './errors';
+import { RingBlockedError } from './ringAuth';
 import type { Feed } from './store';
 
 /**
@@ -39,30 +40,21 @@ export function openVideo(path: string, query: Record<string, string>, signal: A
   return call(path, query, { signal });
 }
 
-type RingAnswer = { needsCode: string } | { feeds: Feed[]; refreshToken: string };
-
 /**
- * Ring's sign-in, done by the service: with email and password (and then the
- * code Ring sends), or with the saved token. Ring hands out a new token each
- * time one is used and retires the old one, so the one returned must be saved.
+ * The cameras on a Ring account, asked for by the service with the saved token.
+ * Ring hands out a new token each time one is used and retires the old one, so
+ * the one returned must be saved.
  */
-export async function ringDevices(
-  auth: { email: string; password: string; code?: string } | { refresh_token: string },
-): Promise<RingAnswer> {
-  const query = Object.fromEntries(Object.entries(auth).filter(([, v]) => v)) as Record<string, string>;
-  const res = await call('/api/ring', query, { signal: AbortSignal.timeout(40_000) });
+export async function ringDevices(token: string): Promise<{ feeds: Feed[]; refreshToken: string }> {
+  const res = await call('/api/ring', { refresh_token: token }, { signal: AbortSignal.timeout(40_000) });
   if (!res.ok) {
     const text = await res.text();
-    if (/status 40[013]\b|2FA required/.test(text)) {
-      throw new SignInNeededError('email' in auth ? 'Ring did not accept that email and password.' : undefined);
-    }
-    if (/status 429\b/.test(text)) throw new CameraError('Ring says too many tries. Wait a few minutes.');
+    if (/status 40[013]\b|2FA required/.test(text)) throw new SignInNeededError();
     console.error('[cameras] Ring refused: %s', withoutTokens(text));
+    if (/status (406|429)\b/.test(text)) throw new RingBlockedError();
     throw new CameraError('Ring did not answer. Try again.');
   }
-  const body = await res.json() as { needs_2fa?: boolean; prompt?: string; sources?: { name: string; url: string }[] };
-  if (body.needs_2fa) return { needsCode: body.prompt || 'Enter the code Ring sent you.' };
-
+  const body = await res.json() as { sources?: { name: string; url: string }[] };
   const sources = (body.sources ?? []).map(({ name, url }) => ({ name, query: new URLSearchParams(url.replace(/^ring:\?/, '')) }));
   const feeds = sources.filter((s) => !s.query.has('snapshot')).map(({ name, query: q }) => ({
     id: q.get('camera_id') ?? '', deviceId: q.get('device_id') ?? '', name: name || 'Ring',

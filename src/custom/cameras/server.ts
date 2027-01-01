@@ -1,18 +1,22 @@
+import { randomUUID } from 'node:crypto';
 import { CameraError, SignInNeededError } from './errors';
 import { nanitFeeds, nanitRefresh, nanitSignIn, tokenExpiry } from './nanitApi';
 import { NanitControl, type Push } from './nanitControl';
+import { RingBlockedError, ringSignIn } from './ringAuth';
 import { chosenFeed, deleteAccount, loadAccount, saveAccount, type Account, type Feed } from './store';
 import { CAMERA_IDS, NOT_CONNECTED, type CameraId, type CameraStatus } from './types';
 import { nanitSource, ringDevices, ringSource, setSource, videoServiceRunning } from './videoService';
 
 /** A Nanit token lasts about an hour; one this close to its end is renewed first. */
 const RENEW_BEFORE_MS = 10 * 60_000;
+/** How long Prism asks Ring nothing after Ring turned it away. */
+export const RING_REST_MS = 60 * 60_000;
 const nanitMediaUrl = () => process.env.NANIT_MEDIA_URL || 'rtmps://media-secured.nanit.com/nanit';
 
 /** Kept on globalThis: each route gets its own copy of this module. */
-type Shared = { queue: Partial<Record<CameraId, Promise<unknown>>>; controls: Map<string, NanitControl> };
+type Shared = { queue: Partial<Record<CameraId, Promise<unknown>>>; controls: Map<string, NanitControl>; ringRestUntil: number; ringHardwareId: string };
 const shared = globalThis as unknown as { prismCameras?: Shared };
-const state: Shared = (shared.prismCameras ??= { queue: {}, controls: new Map() });
+const state: Shared = (shared.prismCameras ??= { queue: {}, controls: new Map(), ringRestUntil: 0, ringHardwareId: randomUUID() });
 
 /**
  * One at a time for each account. Both hand out a new token with every renewal
@@ -22,6 +26,20 @@ function inTurn<T>(camera: CameraId, work: () => Promise<T>): Promise<T> {
   const run = (state.queue[camera] ?? Promise.resolve()).then(work, work);
   state.queue[camera] = run.catch(() => undefined);
   return run;
+}
+
+/**
+ * A screen that is playing retries every 20 seconds, which would keep a block
+ * by Ring going, so after one nothing is sent for a while.
+ */
+async function askRing<T>(ask: () => Promise<T>): Promise<T> {
+  if (Date.now() < state.ringRestUntil) throw new RingBlockedError();
+  try {
+    return await ask();
+  } catch (error) {
+    if (error instanceof RingBlockedError) state.ringRestUntil = Date.now() + RING_REST_MS;
+    throw error;
+  }
 }
 
 export async function cameraStatuses(): Promise<Record<CameraId, CameraStatus>> {
@@ -59,8 +77,9 @@ export function signIn(camera: CameraId, input: SignInInput): Promise<SignInResu
       await saveAccount('nanit', { secret: answer.secret, ...keep(feeds, await loadAccount('nanit').catch(() => null)) });
       return { connected: true };
     }
-    const answer = await ringDevices({ email: input.email, password: input.password, code: input.code });
-    if ('needsCode' in answer) return answer;
+    const signedIn = await askRing(() => ringSignIn(input, state.ringHardwareId));
+    if ('needsCode' in signedIn) return signedIn;
+    const answer = await askRing(() => ringDevices(signedIn.refreshToken));
     await saveAccount('ring', { secret: { refreshToken: answer.refreshToken }, ...keep(answer.feeds, await loadAccount('ring').catch(() => null)) });
     return { connected: true };
   });
@@ -129,8 +148,7 @@ export async function prepareVideo(camera: CameraId): Promise<{ touch: () => voi
     // Renewing first gives a token nobody has used, to keep for next time. The
     // stream still names the old one: the service finds the session it has just
     // opened under it, and so does not renew a second time behind our back.
-    const answer = await ringDevices({ refresh_token: account.secret.refreshToken });
-    if ('needsCode' in answer) throw new SignInNeededError();
+    const answer = await askRing(() => ringDevices(account.secret.refreshToken));
     const fresh = { ...account, feeds: answer.feeds, secret: { refreshToken: answer.refreshToken } };
     await saveAccount('ring', fresh);
     await setSource('ring', ringSource(chosenFeed(fresh)!, account.secret.refreshToken));
